@@ -414,7 +414,17 @@
       document.getElementById('hotel-app').classList.remove('hidden');
     }
 
-    initApp();
+    async function initApp() {
+  const params = new URLSearchParams(window.location.search);
+  const hotelSlug = params.get('otel');
+
+  if (hotelSlug) {
+    await loadHotelData(hotelSlug);
+  } else {
+    const venueSlug = params.get('mekan') || 'md-kumpir-waffle-taksim';
+    await loadVenueData(venueSlug);
+  }
+}
   </script>
 </body>
 </html>
