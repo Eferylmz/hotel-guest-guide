@@ -52,15 +52,14 @@
   <main id="venue-app" class="hidden w-full max-w-md p-5 pb-12 flex flex-col gap-4">
 
     <header class="text-center pt-2 flex flex-col items-center">
-      <!-- Dinamik Logo veya Varsayılan İkon -->
       <div id="venue-logo-wrapper" class="w-16 h-16 mb-2.5 rounded-2xl brand-soft-bg border brand-border flex items-center justify-center brand-text shadow-lg overflow-hidden">
         <img id="venue-logo-img" src="" alt="Logo" class="hidden w-full h-full object-cover">
         <i id="venue-default-icon" class="fa-solid fa-utensils text-2xl"></i>
       </div>
       <h1 id="venue-name" class="text-2xl font-black tracking-tight v-text">Mekan Adı</h1>
-      <p class="text-xs v-muted mt-0.5 flex items-center gap-1.5">
+      <p id="venue-location-row" class="text-xs v-muted mt-0.5 flex items-center gap-1.5">
         <i class="fa-solid fa-location-dot brand-text"></i>
-        <span>Taksim, İstanbul</span>
+        <span id="venue-location-text">Taksim, İstanbul</span>
       </p>
     </header>
 
@@ -73,8 +72,8 @@
             <i class="fa-brands fa-google"></i>
           </div>
           <div class="text-left leading-tight">
-            <p class="text-sm font-black">Google'da Bizi Değerlendir</p>
-            <p class="text-[11px] font-semibold opacity-90">10 saniyenizi ayırın ⭐⭐⭐⭐⭐</p>
+            <p id="venue-review-title" class="text-sm font-black">Google'da Bizi Değerlendir</p>
+            <p id="venue-review-subtitle" class="text-[11px] font-semibold opacity-90">10 saniyenizi ayırın ⭐⭐⭐⭐⭐</p>
           </div>
         </div>
         <i class="fa-solid fa-arrow-right"></i>
@@ -88,7 +87,7 @@
           <i class="fa-solid fa-wifi"></i>
         </div>
         <div>
-          <p class="text-[11px] font-semibold brand-text">Ücretsiz Wi-Fi</p>
+          <p id="venue-wifi-title" class="text-[11px] font-semibold brand-text">Ücretsiz Wi-Fi</p>
           <p id="venue-wifi-ssid" class="text-xs font-bold v-text leading-tight mt-0.5">Ağ Adı</p>
           <p class="text-[11px] v-muted mt-0.5">Şifre: <span id="venue-wifi-pass" class="v-text font-mono select-all">Şifre</span></p>
         </div>
@@ -108,18 +107,18 @@
             <i class="fa-solid fa-book-open"></i>
           </div>
           <div class="text-left leading-tight">
-            <p class="text-sm font-bold v-text">Menüyü Aç</p>
-            <p class="text-[11px] v-muted mt-0.5">Görseller, güncel fiyatlar ve kategoriler</p>
+            <p id="venue-menu-btn-title" class="text-sm font-bold v-text">Menüyü Aç</p>
+            <p id="venue-menu-btn-subtitle" class="text-[11px] v-muted mt-0.5">Görseller, güncel fiyatlar ve kategoriler</p>
           </div>
         </div>
         <span class="px-2.5 py-1 rounded-lg brand-soft-bg brand-text text-xs font-bold flex items-center gap-1.5">
-          Menü <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          <span id="venue-menu-btn-badge">Menü</span> <i class="fa-solid fa-chevron-right text-[10px]"></i>
         </span>
       </button>
     </section>
 
     <footer class="text-center text-[10px] v-muted pt-3 border-t v-border">
-      <p><span id="footer-venue-name">Mekan</span> • Dijital Rehber</p>
+      <p><span id="footer-venue-name">Mekan</span> • <span id="footer-venue-label">Dijital Rehber</span></p>
     </footer>
 
   </main>
@@ -135,10 +134,10 @@
         <button id="close-menu-tab-btn" type="button"
                 class="flex items-center gap-2 px-3 py-2 rounded-xl v-card border text-xs font-bold v-text transition">
           <i class="fa-solid fa-arrow-left brand-text"></i>
-          <span>Geri Dön</span>
+          <span id="menu-drawer-back-text">Geri Dön</span>
         </button>
         <div class="text-right">
-          <p class="text-xs font-black v-text">Güncel Menü</p>
+          <p id="menu-drawer-title" class="text-xs font-black v-text">Güncel Menü</p>
           <p id="menu-drawer-venue-name" class="text-[10px] v-muted"></p>
         </div>
       </div>
@@ -418,17 +417,23 @@
         : `<p class="text-center text-xs v-muted py-8">Bu kategoride ürün bulunmuyor.</p>`;
     }
 
-    function setupMenuDrawer(venueName, menuItems) {
-      currentVenueMenu = Array.isArray(menuItems) ? menuItems : [];
+    function setupMenuDrawer(data) {
+      currentVenueMenu = Array.isArray(data.menu_items) ? data.menu_items : [];
       if (currentVenueMenu.length === 0) return;
 
       document.getElementById('venue-menu-trigger-section').classList.remove('hidden');
-      document.getElementById('menu-drawer-venue-name').innerText = venueName || '';
+      document.getElementById('menu-drawer-venue-name').innerText = data.name || '';
+      document.getElementById('venue-menu-btn-title').innerText = data.menu_btn_title || 'Menüyü Aç';
+      document.getElementById('venue-menu-btn-subtitle').innerText = data.menu_btn_subtitle || 'Görseller, güncel fiyatlar ve kategoriler';
+      document.getElementById('venue-menu-btn-badge').innerText = data.menu_btn_badge || 'Menü';
+      document.getElementById('menu-drawer-title').innerText = data.menu_drawer_title || 'Güncel Menü';
+      document.getElementById('menu-drawer-back-text').innerText = data.menu_back_text || 'Geri Dön';
 
       const tabsEl = document.getElementById('menu-category-tabs');
-      const categories = ['Tümü', ...currentVenueMenu.map(c => c.category).filter(Boolean)];
+      const rawCats = currentVenueMenu.map(c => c.category).filter(Boolean);
+      const categories = data.hide_all_tab ? rawCats : ['Tümü', ...rawCats];
 
-      let activeCat = 'Tümü';
+      let activeCat = categories[0] || 'Tümü';
       const drawTabs = () => {
         tabsEl.innerHTML = categories.map(cat => {
           const active = cat === activeCat;
@@ -499,29 +504,41 @@
         document.title = data.name || 'Dijital Menü';
         document.getElementById('venue-name').innerText = data.name || '';
         document.getElementById('footer-venue-name').innerText = data.name || '';
+        document.getElementById('footer-venue-label').innerText = data.footer_text || 'Dijital Rehber';
+
+        if (data.location_text === '') {
+          document.getElementById('venue-location-row').classList.add('hidden');
+        } else {
+          document.getElementById('venue-location-text').innerText = data.location_text || 'Taksim, İstanbul';
+        }
 
         if (data.google_review_url && data.google_review_url.trim().startsWith('http')) {
           document.getElementById('venue-review-link').href = data.google_review_url.trim();
+          document.getElementById('venue-review-title').innerText = data.review_btn_title || "Google'da Bizi Değerlendir";
+          document.getElementById('venue-review-subtitle').innerText = data.review_btn_subtitle || '10 saniyenizi ayırın ⭐⭐⭐⭐⭐';
           document.getElementById('venue-review-section').classList.remove('hidden');
         }
 
         if (data.wifi_ssid || data.wifi_password) {
+          const copyDefault = data.wifi_copy_text || 'Kopyala';
           document.getElementById('venue-wifi-section').classList.remove('hidden');
+          document.getElementById('venue-wifi-title').innerText = data.wifi_title || 'Ücretsiz Wi-Fi';
           document.getElementById('venue-wifi-ssid').innerText = data.wifi_ssid || '';
           document.getElementById('venue-wifi-pass').innerText = data.wifi_password || '';
 
           const copyBtn = document.getElementById('venue-copy-btn');
+          copyBtn.innerText = copyDefault;
           copyBtn.onclick = async () => {
             if (!data.wifi_password) return;
             await navigator.clipboard.writeText(data.wifi_password);
             copyBtn.innerText = 'Kopyalandı!';
             setTimeout(() => {
-              copyBtn.innerText = 'Kopyala';
+              copyBtn.innerText = copyDefault;
             }, 2000);
           };
         }
 
-        setupMenuDrawer(data.name, data.menu_items);
+        setupMenuDrawer(data);
 
         document.getElementById('loading').classList.add('hidden');
         document.getElementById('venue-app').classList.remove('hidden');
