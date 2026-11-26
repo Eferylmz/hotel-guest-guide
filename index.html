@@ -9,11 +9,28 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
+      --bg: #0c0a09;
+      --card: #1c1917;
+      --text: #f5f5f4;
+      --muted: #a8a29e;
+      --border: #292524;
       --brand: #f59e0b;
       --brand-soft: rgba(245, 158, 11, 0.14);
       --brand-border: rgba(245, 158, 11, 0.35);
       --brand-text-on: #0c0a09;
     }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    .v-card {
+      background-color: var(--card);
+      border-color: var(--border);
+    }
+    .v-text { color: var(--text); }
+    .v-muted { color: var(--muted); }
+    .v-border { border-color: var(--border); }
+    .v-drawer { background-color: var(--bg); }
     .brand-bg { background-color: var(--brand); color: var(--brand-text-on); }
     .brand-soft-bg { background-color: var(--brand-soft); }
     .brand-text { color: var(--brand); }
@@ -21,10 +38,10 @@
     .brand-selection::selection { background-color: var(--brand); color: var(--brand-text-on); }
   </style>
 </head>
-<body class="bg-stone-950 text-stone-100 font-sans min-h-screen flex justify-center brand-selection">
+<body class="font-sans min-h-screen flex justify-center brand-selection transition-colors duration-200">
 
   <!-- Yükleniyor Göstergesi -->
-  <div id="loading" class="flex flex-col items-center justify-center min-h-screen gap-3 text-stone-400">
+  <div id="loading" class="flex flex-col items-center justify-center min-h-screen gap-3 v-muted">
     <i class="fa-solid fa-circle-notch fa-spin text-2xl brand-text"></i>
     <p class="text-xs">Yükleniyor...</p>
   </div>
@@ -40,8 +57,8 @@
         <img id="venue-logo-img" src="" alt="Logo" class="hidden w-full h-full object-cover">
         <i id="venue-default-icon" class="fa-solid fa-utensils text-2xl"></i>
       </div>
-      <h1 id="venue-name" class="text-2xl font-black tracking-tight text-white">Mekan Adı</h1>
-      <p class="text-xs text-stone-400 mt-0.5 flex items-center gap-1.5">
+      <h1 id="venue-name" class="text-2xl font-black tracking-tight v-text">Mekan Adı</h1>
+      <p class="text-xs v-muted mt-0.5 flex items-center gap-1.5">
         <i class="fa-solid fa-location-dot brand-text"></i>
         <span>Taksim, İstanbul</span>
       </p>
@@ -65,19 +82,19 @@
     </section>
 
     <!-- 2. WI-FI ŞİFRESİ -->
-    <section id="venue-wifi-section" class="hidden p-3.5 rounded-2xl bg-stone-900 border border-stone-800 flex items-center justify-between gap-3">
+    <section id="venue-wifi-section" class="hidden p-3.5 rounded-2xl v-card border flex items-center justify-between gap-3 shadow-sm">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl brand-soft-bg brand-text flex items-center justify-center shrink-0">
           <i class="fa-solid fa-wifi"></i>
         </div>
         <div>
           <p class="text-[11px] font-semibold brand-text">Ücretsiz Wi-Fi</p>
-          <p id="venue-wifi-ssid" class="text-xs font-bold text-white leading-tight mt-0.5">Ağ Adı</p>
-          <p class="text-[11px] text-stone-400 mt-0.5">Şifre: <span id="venue-wifi-pass" class="text-stone-200 font-mono select-all">Şifre</span></p>
+          <p id="venue-wifi-ssid" class="text-xs font-bold v-text leading-tight mt-0.5">Ağ Adı</p>
+          <p class="text-[11px] v-muted mt-0.5">Şifre: <span id="venue-wifi-pass" class="v-text font-mono select-all">Şifre</span></p>
         </div>
       </div>
       <button id="venue-copy-btn" type="button"
-              class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 active:scale-95 text-xs font-semibold text-white transition shrink-0">
+              class="px-3 py-2 rounded-xl brand-soft-bg brand-text active:scale-95 text-xs font-bold transition shrink-0">
         Kopyala
       </button>
     </section>
@@ -85,14 +102,14 @@
     <!-- 3. AYRI MENÜ SEKMESİ TETİKLEYİCİSİ -->
     <section id="venue-menu-trigger-section" class="hidden">
       <button id="open-menu-tab-btn" type="button"
-              class="w-full p-4 rounded-2xl bg-stone-900 hover:bg-stone-800/90 border brand-border flex items-center justify-between transition active:scale-[0.99]">
+              class="w-full p-4 rounded-2xl v-card border brand-border flex items-center justify-between transition active:scale-[0.99] shadow-sm">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl brand-soft-bg brand-text flex items-center justify-center text-base">
             <i class="fa-solid fa-book-open"></i>
           </div>
           <div class="text-left leading-tight">
-            <p class="text-sm font-bold text-white">Menüyü Aç</p>
-            <p class="text-[11px] text-stone-400 mt-0.5">Görseller, güncel fiyatlar ve kategoriler</p>
+            <p class="text-sm font-bold v-text">Menüyü Aç</p>
+            <p class="text-[11px] v-muted mt-0.5">Görseller, güncel fiyatlar ve kategoriler</p>
           </div>
         </div>
         <span class="px-2.5 py-1 rounded-lg brand-soft-bg brand-text text-xs font-bold flex items-center gap-1.5">
@@ -101,7 +118,7 @@
       </button>
     </section>
 
-    <footer class="text-center text-[10px] text-stone-500 pt-3 border-t border-stone-900">
+    <footer class="text-center text-[10px] v-muted pt-3 border-t v-border">
       <p><span id="footer-venue-name">Mekan</span> • Dijital Rehber</p>
     </footer>
 
@@ -110,19 +127,19 @@
   <!-- ========================================== -->
   <!-- AYRI MENÜ SEKMESİ (TAM EKRAN ÇEKMECE)      -->
   <!-- ========================================== -->
-  <div id="menu-drawer" class="hidden fixed inset-0 z-50 bg-stone-950/95 backdrop-blur-md flex flex-col items-center overflow-y-auto">
+  <div id="menu-drawer" class="hidden fixed inset-0 z-50 v-drawer flex flex-col items-center overflow-y-auto">
     <div class="w-full max-w-md p-5 pb-12 flex flex-col gap-4">
 
       <!-- Üst Bar & Geri Dön -->
-      <div class="flex items-center justify-between sticky top-0 z-10 bg-stone-950/90 py-2 border-b border-stone-800/80">
+      <div class="flex items-center justify-between sticky top-0 z-10 v-drawer py-2 border-b v-border">
         <button id="close-menu-tab-btn" type="button"
-                class="flex items-center gap-2 px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-800 text-xs font-bold text-stone-200 transition">
+                class="flex items-center gap-2 px-3 py-2 rounded-xl v-card border text-xs font-bold v-text transition">
           <i class="fa-solid fa-arrow-left brand-text"></i>
           <span>Geri Dön</span>
         </button>
         <div class="text-right">
-          <p class="text-xs font-black text-white">Güncel Menü</p>
-          <p id="menu-drawer-venue-name" class="text-[10px] text-stone-400"></p>
+          <p class="text-xs font-black v-text">Güncel Menü</p>
+          <p id="menu-drawer-venue-name" class="text-[10px] v-muted"></p>
         </div>
       </div>
 
@@ -325,16 +342,31 @@
 
     let currentVenueMenu = [];
 
-    function applyBrandTheme(hexColor) {
-      const cleanHex = (hexColor && /^#[0-9A-Fa-f]{6}$/.test(hexColor.trim())) ? hexColor.trim() : '#f59e0b';
-      const r = parseInt(cleanHex.slice(1, 3), 16);
-      const g = parseInt(cleanHex.slice(3, 5), 16);
-      const b = parseInt(cleanHex.slice(5, 7), 16);
+    function isValidHex(val) {
+      return val && /^#[0-9A-Fa-f]{6}$/.test(val.trim());
+    }
+
+    function applyFullVenueTheme(data) {
+      const brand = isValidHex(data.theme_color) ? data.theme_color.trim() : '#f59e0b';
+      const bg = isValidHex(data.bg_color) ? data.bg_color.trim() : '#0c0a09';
+      const card = isValidHex(data.card_color) ? data.card_color.trim() : '#1c1917';
+      const text = isValidHex(data.text_color) ? data.text_color.trim() : '#f5f5f4';
+      const muted = isValidHex(data.muted_text_color) ? data.muted_text_color.trim() : '#a8a29e';
+      const border = isValidHex(data.border_color) ? data.border_color.trim() : '#292524';
+
+      const r = parseInt(brand.slice(1, 3), 16);
+      const g = parseInt(brand.slice(3, 5), 16);
+      const b = parseInt(brand.slice(5, 7), 16);
       const brightness = (r * 299 + g * 587 + b * 114) / 1000;
       const textOnBrand = brightness > 145 ? '#0c0a09' : '#ffffff';
 
       const root = document.documentElement.style;
-      root.setProperty('--brand', cleanHex);
+      root.setProperty('--bg', bg);
+      root.setProperty('--card', card);
+      root.setProperty('--text', text);
+      root.setProperty('--muted', muted);
+      root.setProperty('--border', border);
+      root.setProperty('--brand', brand);
       root.setProperty('--brand-soft', `rgba(${r}, ${g}, ${b}, 0.14)`);
       root.setProperty('--brand-border', `rgba(${r}, ${g}, ${b}, 0.35)`);
       root.setProperty('--brand-text-on', textOnBrand);
@@ -344,7 +376,7 @@
       document.getElementById('loading').innerHTML = `
         <div class="text-center p-4 max-w-xs">
           <p class="text-red-400 text-xs font-bold mb-1">${title}</p>
-          <p class="text-[10px] text-stone-400 break-words">${detail || ''}</p>
+          <p class="text-[10px] v-muted break-words">${detail || ''}</p>
         </div>
       `;
     }
@@ -361,20 +393,20 @@
           const fallbackImg = "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80";
           const imgSrc = (item.image && item.image.trim().startsWith('http')) ? item.image.trim() : fallbackImg;
           cards.push(`
-            <div class="p-3 rounded-2xl bg-stone-900 border border-stone-800 flex items-start gap-3">
+            <div class="p-3 rounded-2xl v-card border flex items-start gap-3 shadow-sm">
               <img src="${imgSrc}" alt="${item.name || ''}"
                    onerror="this.src='${fallbackImg}'"
-                   class="w-20 h-20 rounded-xl object-cover shrink-0 bg-stone-800 border border-stone-700/60">
+                   class="w-20 h-20 rounded-xl object-cover shrink-0 border v-border">
               <div class="flex-1 min-w-0">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <h3 class="text-xs font-bold text-white leading-snug">${item.name || ''}</h3>
+                    <h3 class="text-xs font-bold v-text leading-snug">${item.name || ''}</h3>
                     ${item.badge ? `<span class="px-1.5 py-0.5 rounded-md brand-soft-bg brand-text text-[9px] font-bold uppercase tracking-wide">${item.badge}</span>` : ''}
                   </div>
                   <span class="text-xs font-black brand-text shrink-0">${item.price || ''}</span>
                 </div>
-                ${item.description ? `<p class="text-[11px] text-stone-400 mt-1 leading-relaxed">${item.description}</p>` : ''}
-                <p class="text-[10px] text-stone-500 mt-1.5">${cat.category || ''}</p>
+                ${item.description ? `<p class="text-[11px] v-muted mt-1 leading-relaxed">${item.description}</p>` : ''}
+                <p class="text-[10px] v-muted opacity-75 mt-1.5">${cat.category || ''}</p>
               </div>
             </div>
           `);
@@ -383,7 +415,7 @@
 
       listEl.innerHTML = cards.length > 0
         ? cards.join('')
-        : `<p class="text-center text-xs text-stone-400 py-8">Bu kategoride ürün bulunmuyor.</p>`;
+        : `<p class="text-center text-xs v-muted py-8">Bu kategoride ürün bulunmuyor.</p>`;
     }
 
     function setupMenuDrawer(venueName, menuItems) {
@@ -405,7 +437,7 @@
                     class="menu-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
                       active
                         ? 'brand-bg'
-                        : 'bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700'
+                        : 'v-card v-text border'
                     }">
               ${cat}
             </button>
@@ -452,7 +484,7 @@
           return;
         }
 
-        applyBrandTheme(data.theme_color);
+        applyFullVenueTheme(data);
 
         if (data.logo_url && data.logo_url.trim().startsWith('http')) {
           const logoImg = document.getElementById('venue-logo-img');
@@ -483,10 +515,8 @@
             if (!data.wifi_password) return;
             await navigator.clipboard.writeText(data.wifi_password);
             copyBtn.innerText = 'Kopyalandı!';
-            copyBtn.classList.add('brand-text');
             setTimeout(() => {
               copyBtn.innerText = 'Kopyala';
-              copyBtn.classList.remove('brand-text');
             }, 2000);
           };
         }
