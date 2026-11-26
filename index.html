@@ -7,12 +7,25 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --brand: #f59e0b;
+      --brand-soft: rgba(245, 158, 11, 0.14);
+      --brand-border: rgba(245, 158, 11, 0.35);
+      --brand-text-on: #0c0a09;
+    }
+    .brand-bg { background-color: var(--brand); color: var(--brand-text-on); }
+    .brand-soft-bg { background-color: var(--brand-soft); }
+    .brand-text { color: var(--brand); }
+    .brand-border { border-color: var(--brand-border); }
+    .brand-selection::selection { background-color: var(--brand); color: var(--brand-text-on); }
+  </style>
 </head>
-<body class="bg-stone-950 text-stone-100 font-sans min-h-screen flex justify-center selection:bg-amber-500 selection:text-black">
+<body class="bg-stone-950 text-stone-100 font-sans min-h-screen flex justify-center brand-selection">
 
   <!-- Yükleniyor Göstergesi -->
   <div id="loading" class="flex flex-col items-center justify-center min-h-screen gap-3 text-stone-400">
-    <i class="fa-solid fa-circle-notch fa-spin text-2xl text-amber-500"></i>
+    <i class="fa-solid fa-circle-notch fa-spin text-2xl brand-text"></i>
     <p class="text-xs">Yükleniyor...</p>
   </div>
 
@@ -22,12 +35,14 @@
   <main id="venue-app" class="hidden w-full max-w-md p-5 pb-12 flex flex-col gap-4">
 
     <header class="text-center pt-2 flex flex-col items-center">
-      <div class="w-14 h-14 mb-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-950/40">
-        <i class="fa-solid fa-utensils text-2xl"></i>
+      <!-- Dinamik Logo veya Varsayılan İkon -->
+      <div id="venue-logo-wrapper" class="w-16 h-16 mb-2.5 rounded-2xl brand-soft-bg border brand-border flex items-center justify-center brand-text shadow-lg overflow-hidden">
+        <img id="venue-logo-img" src="" alt="Logo" class="hidden w-full h-full object-cover">
+        <i id="venue-default-icon" class="fa-solid fa-utensils text-2xl"></i>
       </div>
       <h1 id="venue-name" class="text-2xl font-black tracking-tight text-white">Mekan Adı</h1>
       <p class="text-xs text-stone-400 mt-0.5 flex items-center gap-1.5">
-        <i class="fa-solid fa-location-dot text-amber-500"></i>
+        <i class="fa-solid fa-location-dot brand-text"></i>
         <span>Taksim, İstanbul</span>
       </p>
     </header>
@@ -35,28 +50,28 @@
     <!-- 1. GOOGLE YORUM BUTONU -->
     <section id="venue-review-section" class="hidden">
       <a id="venue-review-link" href="#" target="_blank" rel="noopener noreferrer"
-         class="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 text-stone-950 font-bold shadow-lg shadow-amber-950/30 active:scale-[0.98] transition">
+         class="flex items-center justify-between p-4 rounded-2xl brand-bg font-bold shadow-lg active:scale-[0.98] transition">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-black/10 flex items-center justify-center text-stone-950 text-xl">
+          <div class="w-10 h-10 rounded-xl bg-black/15 flex items-center justify-center text-xl">
             <i class="fa-brands fa-google"></i>
           </div>
           <div class="text-left leading-tight">
             <p class="text-sm font-black">Google'da Bizi Değerlendir</p>
-            <p class="text-[11px] font-semibold text-stone-900 opacity-90">10 saniyenizi ayırın ⭐⭐⭐⭐⭐</p>
+            <p class="text-[11px] font-semibold opacity-90">10 saniyenizi ayırın ⭐⭐⭐⭐⭐</p>
           </div>
         </div>
-        <i class="fa-solid fa-arrow-right text-stone-950"></i>
+        <i class="fa-solid fa-arrow-right"></i>
       </a>
     </section>
 
     <!-- 2. WI-FI ŞİFRESİ -->
     <section id="venue-wifi-section" class="hidden p-3.5 rounded-2xl bg-stone-900 border border-stone-800 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 rounded-xl brand-soft-bg brand-text flex items-center justify-center shrink-0">
           <i class="fa-solid fa-wifi"></i>
         </div>
         <div>
-          <p class="text-[11px] font-semibold text-amber-400">Ücretsiz Wi-Fi</p>
+          <p class="text-[11px] font-semibold brand-text">Ücretsiz Wi-Fi</p>
           <p id="venue-wifi-ssid" class="text-xs font-bold text-white leading-tight mt-0.5">Ağ Adı</p>
           <p class="text-[11px] text-stone-400 mt-0.5">Şifre: <span id="venue-wifi-pass" class="text-stone-200 font-mono select-all">Şifre</span></p>
         </div>
@@ -67,14 +82,58 @@
       </button>
     </section>
 
-    <!-- 3. ONLİNE MENÜ -->
-    <section id="venue-menu-container" class="flex flex-col gap-3"></section>
+    <!-- 3. AYRI MENÜ SEKMESİ TETİKLEYİCİSİ -->
+    <section id="venue-menu-trigger-section" class="hidden">
+      <button id="open-menu-tab-btn" type="button"
+              class="w-full p-4 rounded-2xl bg-stone-900 hover:bg-stone-800/90 border brand-border flex items-center justify-between transition active:scale-[0.99]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl brand-soft-bg brand-text flex items-center justify-center text-base">
+            <i class="fa-solid fa-book-open"></i>
+          </div>
+          <div class="text-left leading-tight">
+            <p class="text-sm font-bold text-white">Menüyü Aç</p>
+            <p class="text-[11px] text-stone-400 mt-0.5">Görseller, güncel fiyatlar ve kategoriler</p>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-lg brand-soft-bg brand-text text-xs font-bold flex items-center gap-1.5">
+          Menü <i class="fa-solid fa-chevron-right text-[10px]"></i>
+        </span>
+      </button>
+    </section>
 
     <footer class="text-center text-[10px] text-stone-500 pt-3 border-t border-stone-900">
-      <p><span id="footer-venue-name">Mekan</span> • Dijital Menü</p>
+      <p><span id="footer-venue-name">Mekan</span> • Dijital Rehber</p>
     </footer>
 
   </main>
+
+  <!-- ========================================== -->
+  <!-- AYRI MENÜ SEKMESİ (TAM EKRAN ÇEKMECE)      -->
+  <!-- ========================================== -->
+  <div id="menu-drawer" class="hidden fixed inset-0 z-50 bg-stone-950/95 backdrop-blur-md flex flex-col items-center overflow-y-auto">
+    <div class="w-full max-w-md p-5 pb-12 flex flex-col gap-4">
+
+      <!-- Üst Bar & Geri Dön -->
+      <div class="flex items-center justify-between sticky top-0 z-10 bg-stone-950/90 py-2 border-b border-stone-800/80">
+        <button id="close-menu-tab-btn" type="button"
+                class="flex items-center gap-2 px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-800 text-xs font-bold text-stone-200 transition">
+          <i class="fa-solid fa-arrow-left brand-text"></i>
+          <span>Geri Dön</span>
+        </button>
+        <div class="text-right">
+          <p class="text-xs font-black text-white">Güncel Menü</p>
+          <p id="menu-drawer-venue-name" class="text-[10px] text-stone-400"></p>
+        </div>
+      </div>
+
+      <!-- Kategori Sekmeleri -->
+      <div id="menu-category-tabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+      <!-- Ürün Kartları -->
+      <div id="venue-menu-items-list" class="flex flex-col gap-3"></div>
+
+    </div>
+  </div>
 
   <!-- ========================================== -->
   <!-- 2. OTEL REHBERİ MODÜLÜ (?otel=...)         -->
@@ -264,6 +323,23 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplZG1xcXl2ZWh0b3NsbGx1d21yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA5MzM4NjcsImV4cCI6MjEwNjUwOTg2N30.OQWi4LcdQJUDQ5Z0WFmrsjDMUICBGsoo4iIgt61rbYM";
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    let currentVenueMenu = [];
+
+    function applyBrandTheme(hexColor) {
+      const cleanHex = (hexColor && /^#[0-9A-Fa-f]{6}$/.test(hexColor.trim())) ? hexColor.trim() : '#f59e0b';
+      const r = parseInt(cleanHex.slice(1, 3), 16);
+      const g = parseInt(cleanHex.slice(3, 5), 16);
+      const b = parseInt(cleanHex.slice(5, 7), 16);
+      const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+      const textOnBrand = brightness > 145 ? '#0c0a09' : '#ffffff';
+
+      const root = document.documentElement.style;
+      root.setProperty('--brand', cleanHex);
+      root.setProperty('--brand-soft', `rgba(${r}, ${g}, ${b}, 0.14)`);
+      root.setProperty('--brand-border', `rgba(${r}, ${g}, ${b}, 0.35)`);
+      root.setProperty('--brand-text-on', textOnBrand);
+    }
+
     function showError(title, detail) {
       document.getElementById('loading').innerHTML = `
         <div class="text-center p-4 max-w-xs">
@@ -271,6 +347,92 @@
           <p class="text-[10px] text-stone-400 break-words">${detail || ''}</p>
         </div>
       `;
+    }
+
+    function renderMenuItems(selectedCategory) {
+      const listEl = document.getElementById('venue-menu-items-list');
+      const categoriesToShow = selectedCategory === 'Tümü'
+        ? currentVenueMenu
+        : currentVenueMenu.filter(cat => cat.category === selectedCategory);
+
+      const cards = [];
+      categoriesToShow.forEach(cat => {
+        (cat.items || []).forEach(item => {
+          const fallbackImg = "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80";
+          const imgSrc = (item.image && item.image.trim().startsWith('http')) ? item.image.trim() : fallbackImg;
+          cards.push(`
+            <div class="p-3 rounded-2xl bg-stone-900 border border-stone-800 flex items-start gap-3">
+              <img src="${imgSrc}" alt="${item.name || ''}"
+                   onerror="this.src='${fallbackImg}'"
+                   class="w-20 h-20 rounded-xl object-cover shrink-0 bg-stone-800 border border-stone-700/60">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h3 class="text-xs font-bold text-white leading-snug">${item.name || ''}</h3>
+                    ${item.badge ? `<span class="px-1.5 py-0.5 rounded-md brand-soft-bg brand-text text-[9px] font-bold uppercase tracking-wide">${item.badge}</span>` : ''}
+                  </div>
+                  <span class="text-xs font-black brand-text shrink-0">${item.price || ''}</span>
+                </div>
+                ${item.description ? `<p class="text-[11px] text-stone-400 mt-1 leading-relaxed">${item.description}</p>` : ''}
+                <p class="text-[10px] text-stone-500 mt-1.5">${cat.category || ''}</p>
+              </div>
+            </div>
+          `);
+        });
+      });
+
+      listEl.innerHTML = cards.length > 0
+        ? cards.join('')
+        : `<p class="text-center text-xs text-stone-400 py-8">Bu kategoride ürün bulunmuyor.</p>`;
+    }
+
+    function setupMenuDrawer(venueName, menuItems) {
+      currentVenueMenu = Array.isArray(menuItems) ? menuItems : [];
+      if (currentVenueMenu.length === 0) return;
+
+      document.getElementById('venue-menu-trigger-section').classList.remove('hidden');
+      document.getElementById('menu-drawer-venue-name').innerText = venueName || '';
+
+      const tabsEl = document.getElementById('menu-category-tabs');
+      const categories = ['Tümü', ...currentVenueMenu.map(c => c.category).filter(Boolean)];
+
+      let activeCat = 'Tümü';
+      const drawTabs = () => {
+        tabsEl.innerHTML = categories.map(cat => {
+          const active = cat === activeCat;
+          return `
+            <button type="button" data-cat="${cat}"
+                    class="menu-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+                      active
+                        ? 'brand-bg'
+                        : 'bg-stone-900 text-stone-300 border border-stone-800 hover:border-stone-700'
+                    }">
+              ${cat}
+            </button>
+          `;
+        }).join('');
+
+        tabsEl.querySelectorAll('.menu-cat-btn').forEach(btn => {
+          btn.onclick = () => {
+            activeCat = btn.getAttribute('data-cat');
+            drawTabs();
+            renderMenuItems(activeCat);
+          };
+        });
+      };
+
+      drawTabs();
+      renderMenuItems(activeCat);
+
+      const drawer = document.getElementById('menu-drawer');
+      document.getElementById('open-menu-tab-btn').onclick = () => {
+        drawer.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+      };
+      document.getElementById('close-menu-tab-btn').onclick = () => {
+        drawer.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      };
     }
 
     async function loadVenueData(venueSlug) {
@@ -288,6 +450,18 @@
         if (!data) {
           showError('Mekan bilgisi bulunamadı!', `Aranan: "${venueSlug}"`);
           return;
+        }
+
+        applyBrandTheme(data.theme_color);
+
+        if (data.logo_url && data.logo_url.trim().startsWith('http')) {
+          const logoImg = document.getElementById('venue-logo-img');
+          const defaultIcon = document.getElementById('venue-default-icon');
+          logoImg.src = data.logo_url.trim();
+          logoImg.onload = () => {
+            logoImg.classList.remove('hidden');
+            defaultIcon.classList.add('hidden');
+          };
         }
 
         document.title = data.name || 'Dijital Menü';
@@ -309,38 +483,15 @@
             if (!data.wifi_password) return;
             await navigator.clipboard.writeText(data.wifi_password);
             copyBtn.innerText = 'Kopyalandı!';
-            copyBtn.classList.add('text-amber-400');
+            copyBtn.classList.add('brand-text');
             setTimeout(() => {
               copyBtn.innerText = 'Kopyala';
-              copyBtn.classList.remove('text-amber-400');
+              copyBtn.classList.remove('brand-text');
             }, 2000);
           };
         }
 
-        const menuContainer = document.getElementById('venue-menu-container');
-        if (data.menu_items && Array.isArray(data.menu_items)) {
-          menuContainer.innerHTML = data.menu_items.map(cat => `
-            <div class="flex flex-col gap-2">
-              <div class="flex items-center justify-between px-1">
-                <h2 class="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                  <i class="fa-solid fa-bowl-food"></i>
-                  <span>${cat.category || ''}</span>
-                </h2>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-stone-900 border border-stone-800 flex flex-col divide-y divide-stone-800/80">
-                ${(cat.items || []).map(item => `
-                  <div class="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
-                    <div>
-                      <p class="text-xs font-semibold text-white">${item.name || ''}</p>
-                      ${item.description ? `<p class="text-[10px] text-stone-400 mt-0.5">${item.description}</p>` : ''}
-                    </div>
-                    <span class="text-xs font-bold text-amber-400 shrink-0">${item.price || ''}</span>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          `).join('');
-        }
+        setupMenuDrawer(data.name, data.menu_items);
 
         document.getElementById('loading').classList.add('hidden');
         document.getElementById('venue-app').classList.remove('hidden');
