@@ -6,6 +6,7 @@
   <title>Digital Guide</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link id="dynamic-google-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -18,10 +19,36 @@
       --brand-soft: rgba(245, 158, 11, 0.14);
       --brand-border: rgba(245, 158, 11, 0.35);
       --brand-text-on: #0c0a09;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --bg-image: none;
+      --bg-overlay: 0;
     }
-    body {
+    html, body {
       background-color: var(--bg);
       color: var(--text);
+      font-family: var(--font-sans);
+    }
+    #venue-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    #venue-bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-color: var(--bg);
+      opacity: var(--bg-overlay);
+    }
+    .content-layer {
+      position: relative;
+      z-index: 2;
     }
     .v-card {
       background-color: var(--card);
@@ -30,7 +57,12 @@
     .v-text { color: var(--text); }
     .v-muted { color: var(--muted); }
     .v-border { border-color: var(--border); }
-    .v-drawer { background-color: var(--bg); }
+    .v-drawer {
+      background-color: var(--bg);
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+    }
     .brand-bg { background-color: var(--brand); color: var(--brand-text-on); }
     .brand-soft-bg { background-color: var(--brand-soft); }
     .brand-text { color: var(--brand); }
@@ -38,10 +70,14 @@
     .brand-selection::selection { background-color: var(--brand); color: var(--brand-text-on); }
   </style>
 </head>
-<body class="font-sans min-h-screen flex justify-center brand-selection transition-colors duration-200">
+<body class="min-h-screen flex justify-center brand-selection transition-colors duration-200">
+
+  <!-- Dinamik Arka Plan Görseli ve Opaklık Katmanı -->
+  <div id="venue-bg-layer"></div>
+  <div id="venue-bg-overlay"></div>
 
   <!-- Yükleniyor Göstergesi -->
-  <div id="loading" class="flex flex-col items-center justify-center min-h-screen gap-3 v-muted">
+  <div id="loading" class="content-layer flex flex-col items-center justify-center min-h-screen gap-3 v-muted">
     <i class="fa-solid fa-circle-notch fa-spin text-2xl brand-text"></i>
     <p class="text-xs">Yükleniyor...</p>
   </div>
@@ -49,7 +85,7 @@
   <!-- ========================================== -->
   <!-- 1. MEKAN / İŞLETME MODÜLÜ (?mekan=...)     -->
   <!-- ========================================== -->
-  <main id="venue-app" class="hidden w-full max-w-md p-5 pb-12 flex flex-col gap-4">
+  <main id="venue-app" class="content-layer hidden w-full max-w-md p-5 pb-12 flex flex-col gap-4">
 
     <header class="text-center pt-2 flex flex-col items-center">
       <div id="venue-logo-wrapper" class="w-16 h-16 mb-2.5 rounded-2xl brand-soft-bg border brand-border flex items-center justify-center brand-text shadow-lg overflow-hidden">
@@ -154,7 +190,7 @@
   <!-- ========================================== -->
   <!-- 2. OTEL REHBERİ MODÜLÜ (?otel=...)         -->
   <!-- ========================================== -->
-  <main id="hotel-app" class="hidden w-full max-w-md p-5 pb-12 flex flex-col gap-4">
+  <main id="hotel-app" class="content-layer hidden w-full max-w-md p-5 pb-12 flex flex-col gap-4">
 
     <header class="text-center pt-2 flex flex-col items-center">
       <div class="w-14 h-14 mb-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-950/40">
@@ -168,7 +204,7 @@
     </header>
 
     <section>
-      <a id="review-link" href="#" target="_blank" 
+      <a id="review-link" href="#" target="_blank"
          class="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 text-stone-950 font-bold shadow-lg shadow-amber-950/30 active:scale-[0.98] transition">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-black/10 flex items-center justify-center text-stone-950 text-xl">
@@ -242,7 +278,7 @@
       </div>
 
       <div class="flex flex-col gap-1.5">
-        <a href="https://maps.google.com/?q=Taksim+Doviz+Istiklal" target="_blank" 
+        <a href="https://maps.google.com/?q=Taksim+Doviz+Istiklal" target="_blank"
            class="p-3 rounded-xl bg-stone-900 border border-stone-800 flex items-center justify-between hover:border-stone-700 transition">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-lg bg-stone-800 text-amber-400 flex items-center justify-center shrink-0 text-xs">
@@ -256,7 +292,7 @@
           <i class="fa-solid fa-chevron-right text-stone-600 text-xs"></i>
         </a>
 
-        <a href="https://maps.google.com/?q=Taksim+Metro+ATM+Center" target="_blank" 
+        <a href="https://maps.google.com/?q=Taksim+Metro+ATM+Center" target="_blank"
            class="p-3 rounded-xl bg-stone-900 border border-stone-800 flex items-center justify-between hover:border-stone-700 transition">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-lg bg-stone-800 text-blue-400 flex items-center justify-center shrink-0 text-xs">
@@ -311,7 +347,7 @@
       </div>
 
       <div id="places-container" class="flex flex-col gap-1.5">
-        <a href="https://maps.app.goo.gl/GPubFy1Cztet4K1o8" target="_blank" 
+        <a href="https://maps.app.goo.gl/GPubFy1Cztet4K1o8" target="_blank"
            class="p-3 rounded-xl bg-stone-900 border border-stone-800 flex items-center justify-between hover:border-stone-700 transition">
           <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-lg bg-stone-800 text-amber-500 flex items-center justify-center shrink-0 text-xs">
@@ -340,9 +376,21 @@
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentVenueMenu = [];
+    let isAllTabHidden = false;
 
     function isValidHex(val) {
-      return val && /^#[0-9A-Fa-f]{6}$/.test(val.trim());
+      return typeof val === 'string' && /^#[0-9A-Fa-f]{6}$/.test(val.trim());
+    }
+
+    function applyFontFamily(fontName) {
+      const cleanFont = (fontName || 'Plus Jakarta Sans').trim().replace(/^['"]|['"]$/g, '');
+      const encodedFont = encodeURIComponent(cleanFont).replace(/%20/g, '+');
+      const fontLink = document.getElementById('dynamic-google-font');
+      if (fontLink) {
+        fontLink.href = `https://fonts.googleapis.com/css2?family=${encodedFont}:wght@400;500;600;700;800;900&display=swap`;
+      }
+      document.documentElement.style.setProperty('--font-sans', `'${cleanFont}', system-ui, -apple-system, sans-serif`);
+      document.body.style.fontFamily = `'${cleanFont}', system-ui, -apple-system, sans-serif`;
     }
 
     function applyFullVenueTheme(data) {
@@ -369,6 +417,23 @@
       root.setProperty('--brand-soft', `rgba(${r}, ${g}, ${b}, 0.14)`);
       root.setProperty('--brand-border', `rgba(${r}, ${g}, ${b}, 0.35)`);
       root.setProperty('--brand-text-on', textOnBrand);
+
+      document.documentElement.style.backgroundColor = bg;
+      document.body.style.backgroundColor = bg;
+      document.body.style.color = text;
+
+      if (data.bg_image_url && data.bg_image_url.trim().startsWith('http')) {
+        root.setProperty('--bg-image', `url("${data.bg_image_url.trim()}")`);
+        const overlayVal = typeof data.bg_overlay_opacity === 'number'
+          ? Math.min(Math.max(data.bg_overlay_opacity, 0), 1)
+          : 0.72;
+        root.setProperty('--bg-overlay', String(overlayVal));
+      } else {
+        root.setProperty('--bg-image', 'none');
+        root.setProperty('--bg-overlay', '0');
+      }
+
+      applyFontFamily(data.font_family);
     }
 
     function showError(title, detail) {
@@ -382,7 +447,7 @@
 
     function renderMenuItems(selectedCategory) {
       const listEl = document.getElementById('venue-menu-items-list');
-      const categoriesToShow = selectedCategory === 'Tümü'
+      const categoriesToShow = (!isAllTabHidden && selectedCategory === 'Tümü')
         ? currentVenueMenu
         : currentVenueMenu.filter(cat => cat.category === selectedCategory);
 
@@ -419,6 +484,7 @@
 
     function setupMenuDrawer(data) {
       currentVenueMenu = Array.isArray(data.menu_items) ? data.menu_items : [];
+      isAllTabHidden = Boolean(data.hide_all_tab);
       if (currentVenueMenu.length === 0) return;
 
       document.getElementById('venue-menu-trigger-section').classList.remove('hidden');
@@ -430,10 +496,13 @@
       document.getElementById('menu-drawer-back-text').innerText = data.menu_back_text || 'Geri Dön';
 
       const tabsEl = document.getElementById('menu-category-tabs');
-      const rawCats = currentVenueMenu.map(c => c.category).filter(Boolean);
-      const categories = data.hide_all_tab ? rawCats : ['Tümü', ...rawCats];
+      const rawCats = currentVenueMenu
+        .map(c => c.category)
+        .filter(cat => cat && (!isAllTabHidden || cat.trim().toLowerCase() !== 'tümü'));
 
-      let activeCat = categories[0] || 'Tümü';
+      const categories = isAllTabHidden ? rawCats : ['Tümü', ...rawCats];
+
+      let activeCat = categories[0] || '';
       const drawTabs = () => {
         tabsEl.innerHTML = categories.map(cat => {
           const active = cat === activeCat;
@@ -566,7 +635,7 @@
         document.getElementById('hotel-address').innerText = data.address || '';
         document.getElementById('wifi-name').innerText = data.wifi_name || '';
         document.getElementById('wifi-pass').innerText = data.wifi_pass || '';
-        
+
         if (data.google_review_url) document.getElementById('review-link').href = data.google_review_url;
         if (data.name && data.address) {
           document.getElementById('back-home-link').href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(data.name + ' ' + data.address)}`;
@@ -579,7 +648,7 @@
         const placesList = document.getElementById('places-container');
         if (placesList && data.places && Array.isArray(data.places) && data.places.length > 0) {
           placesList.innerHTML = data.places.map(p => `
-            <a href="${p.url || '#'}" target="_blank" 
+            <a href="${p.url || '#'}" target="_blank"
                class="p-3 rounded-xl bg-stone-900 border border-stone-800 flex items-center justify-between hover:border-stone-700 transition">
               <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-lg bg-stone-800 text-amber-400 flex items-center justify-center shrink-0 text-xs">
