@@ -79,7 +79,7 @@
   <!-- Yükleniyor Göstergesi -->
   <div id="loading" class="content-layer flex flex-col items-center justify-center min-h-screen gap-3 v-muted">
     <i class="fa-solid fa-circle-notch fa-spin text-2xl brand-text"></i>
-    <p class="text-xs">Yükleniyor...</p>
+    <p id="loading-text" class="text-xs">Yükleniyor...</p>
   </div>
 
   <!-- ========================================== -->
@@ -87,7 +87,10 @@
   <!-- ========================================== -->
   <main id="venue-app" class="content-layer hidden w-full max-w-md p-5 pb-12 flex flex-col gap-4">
 
-    <header class="text-center pt-2 flex flex-col items-center">
+    <!-- Dil Seçici (TR | EN | ZH | AR | RU | ES | FR | DE) -->
+    <div id="venue-lang-switcher" class="flex items-center justify-center gap-1.5 flex-wrap"></div>
+
+    <header class="text-center pt-1 flex flex-col items-center">
       <div id="venue-logo-wrapper" class="w-16 h-16 mb-2.5 rounded-2xl brand-soft-bg border brand-border flex items-center justify-center brand-text shadow-lg overflow-hidden">
         <img id="venue-logo-img" src="" alt="Logo" class="hidden w-full h-full object-cover">
         <i id="venue-default-icon" class="fa-solid fa-utensils text-2xl"></i>
@@ -125,7 +128,7 @@
         <div>
           <p id="venue-wifi-title" class="text-[11px] font-semibold brand-text">Ücretsiz Wi-Fi</p>
           <p id="venue-wifi-ssid" class="text-xs font-bold v-text leading-tight mt-0.5">Ağ Adı</p>
-          <p class="text-[11px] v-muted mt-0.5">Şifre: <span id="venue-wifi-pass" class="v-text font-mono select-all">Şifre</span></p>
+          <p class="text-[11px] v-muted mt-0.5"><span id="venue-wifi-pass-label">Şifre:</span> <span id="venue-wifi-pass" class="v-text font-mono select-all">Şifre</span></p>
         </div>
       </div>
       <button id="venue-copy-btn" type="button"
@@ -192,7 +195,10 @@
   <!-- ========================================== -->
   <main id="hotel-app" class="content-layer hidden w-full max-w-md p-5 pb-12 flex flex-col gap-4">
 
-    <header class="text-center pt-2 flex flex-col items-center">
+    <!-- Dil Seçici (TR | EN | ZH | AR | RU | ES | FR | DE) -->
+    <div id="hotel-lang-switcher" class="flex items-center justify-center gap-1.5 flex-wrap"></div>
+
+    <header class="text-center pt-1 flex flex-col items-center">
       <div id="hotel-logo-wrapper" class="w-16 h-16 mb-2.5 rounded-2xl brand-soft-bg border brand-border flex items-center justify-center brand-text shadow-lg overflow-hidden">
         <img id="hotel-logo-img" src="" alt="Logo" class="hidden w-full h-full object-cover">
         <i id="hotel-default-icon" class="fa-solid fa-hotel text-2xl"></i>
@@ -376,8 +382,210 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplZG1xcXl2ZWh0b3NsbGx1d21yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA5MzM4NjcsImV4cCI6MjEwNjUwOTg2N30.OQWi4LcdQJUDQ5Z0WFmrsjDMUICBGsoo4iIgt61rbYM";
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const SUPPORTED_LANGS = [
+      { code: 'tr', label: 'TR' },
+      { code: 'en', label: 'EN' },
+      { code: 'zh', label: '中文' },
+      { code: 'ar', label: 'العربية' },
+      { code: 'ru', label: 'RU' },
+      { code: 'es', label: 'ES' },
+      { code: 'fr', label: 'FR' },
+      { code: 'de', label: 'DE' }
+    ];
+
+    const UI_I18N = {
+      tr: {
+        loading: 'Yükleniyor...',
+        review_btn_title: "Google'da Bizi Değerlendir",
+        review_btn_subtitle: '10 saniyenizi ayırın ⭐⭐⭐⭐⭐',
+        wifi_title: 'Ücretsiz Wi-Fi',
+        wifi_pass_label: 'Şifre:',
+        copy_btn: 'Kopyala',
+        copied_btn: 'Kopyalandı!',
+        menu_btn_title: 'Menüyü Aç',
+        menu_btn_subtitle: 'Görseller, güncel fiyatlar ve kategoriler',
+        menu_btn_badge: 'Menü',
+        menu_drawer_title: 'Güncel Menü',
+        menu_back_text: 'Geri Dön',
+        all_tab: 'Tümü',
+        empty_cat: 'Bu kategoride ürün bulunmuyor.',
+        footer_venue_label: 'Dijital Rehber'
+      },
+      en: {
+        loading: 'Loading...',
+        review_btn_title: 'Rate Us on Google',
+        review_btn_subtitle: 'Takes 10 seconds ⭐⭐⭐⭐⭐',
+        wifi_title: 'Free Wi-Fi',
+        wifi_pass_label: 'Pass:',
+        copy_btn: 'Copy',
+        copied_btn: 'Copied!',
+        menu_btn_title: 'Open Menu',
+        menu_btn_subtitle: 'Photos, live prices & categories',
+        menu_btn_badge: 'Menu',
+        menu_drawer_title: 'Current Menu',
+        menu_back_text: 'Back',
+        all_tab: 'All',
+        empty_cat: 'No items in this category.',
+        footer_venue_label: 'Digital Guide'
+      },
+      zh: {
+        loading: '加载中...',
+        review_btn_title: '在 Google 留下评价',
+        review_btn_subtitle: '只需10秒钟 ⭐⭐⭐⭐⭐',
+        wifi_title: '免费 Wi-Fi',
+        wifi_pass_label: '密码：',
+        copy_btn: '复制',
+        copied_btn: '已复制！',
+        menu_btn_title: '打开菜单',
+        menu_btn_subtitle: '菜品图片、实时价格与分类',
+        menu_btn_badge: '菜单',
+        menu_drawer_title: '当前菜单',
+        menu_back_text: '返回',
+        all_tab: '全部',
+        empty_cat: '此分类下暂无菜品。',
+        footer_venue_label: '数字指南'
+      },
+      ar: {
+        loading: 'جاري التحميل...',
+        review_btn_title: 'قيّمنا على Google',
+        review_btn_subtitle: 'يستغرق 10 ثوانٍ ⭐⭐⭐⭐⭐',
+        wifi_title: 'واي فاي مجاني',
+        wifi_pass_label: 'كلمة المرور:',
+        copy_btn: 'نسخ',
+        copied_btn: 'تم النسخ!',
+        menu_btn_title: 'افتح القائمة',
+        menu_btn_subtitle: 'الصور والأسعار الحالية والفئات',
+        menu_btn_badge: 'القائمة',
+        menu_drawer_title: 'القائمة الحالية',
+        menu_back_text: 'رجوع',
+        all_tab: 'الكل',
+        empty_cat: 'لا توجد عناصر في هذا القسم.',
+        footer_venue_label: 'الدليل الرقمي'
+      },
+      ru: {
+        loading: 'Загрузка...',
+        review_btn_title: 'Оцените нас в Google',
+        review_btn_subtitle: 'Займёт 10 секунд ⭐⭐⭐⭐⭐',
+        wifi_title: 'Бесплатный Wi-Fi',
+        wifi_pass_label: 'Пароль:',
+        copy_btn: 'Копировать',
+        copied_btn: 'Скопировано!',
+        menu_btn_title: 'Открыть меню',
+        menu_btn_subtitle: 'Фото, актуальные цены и разделы',
+        menu_btn_badge: 'Меню',
+        menu_drawer_title: 'Актуальное меню',
+        menu_back_text: 'Назад',
+        all_tab: 'Все',
+        empty_cat: 'В этом разделе пока нет позиций.',
+        footer_venue_label: 'Цифровой гид'
+      },
+      es: {
+        loading: 'Cargando...',
+        review_btn_title: 'Califícanos en Google',
+        review_btn_subtitle: 'Toma solo 10 segundos ⭐⭐⭐⭐⭐',
+        wifi_title: 'Wi-Fi Gratis',
+        wifi_pass_label: 'Clave:',
+        copy_btn: 'Copiar',
+        copied_btn: '¡Copiado!',
+        menu_btn_title: 'Ver Menú',
+        menu_btn_subtitle: 'Fotos, precios actuales y categorías',
+        menu_btn_badge: 'Menú',
+        menu_drawer_title: 'Menú Actual',
+        menu_back_text: 'Volver',
+        all_tab: 'Todo',
+        empty_cat: 'No hay productos en esta categoría.',
+        footer_venue_label: 'Guía Digital'
+      },
+      fr: {
+        loading: 'Chargement...',
+        review_btn_title: 'Évaluez-nous sur Google',
+        review_btn_subtitle: 'Prend 10 secondes ⭐⭐⭐⭐⭐',
+        wifi_title: 'Wi-Fi Gratuit',
+        wifi_pass_label: 'Mot de passe :',
+        copy_btn: 'Copier',
+        copied_btn: 'Copié !',
+        menu_btn_title: 'Ouvrir le Menu',
+        menu_btn_subtitle: 'Photos, prix actuels et catégories',
+        menu_btn_badge: 'Menu',
+        menu_drawer_title: 'Menu Actuel',
+        menu_back_text: 'Retour',
+        all_tab: 'Tout',
+        empty_cat: 'Aucun article dans cette catégorie.',
+        footer_venue_label: 'Guide Numérique'
+      },
+      de: {
+        loading: 'Wird geladen...',
+        review_btn_title: 'Bewerten Sie uns auf Google',
+        review_btn_subtitle: 'Dauert nur 10 Sekunden ⭐⭐⭐⭐⭐',
+        wifi_title: 'Kostenloses WLAN',
+        wifi_pass_label: 'Passwort:',
+        copy_btn: 'Kopieren',
+        copied_btn: 'Kopiert!',
+        menu_btn_title: 'Speisekarte öffnen',
+        menu_btn_subtitle: 'Fotos, aktuelle Preise & Kategorien',
+        menu_btn_badge: 'Menü',
+        menu_drawer_title: 'Aktuelle Speisekarte',
+        menu_back_text: 'Zurück',
+        all_tab: 'Alle',
+        empty_cat: 'Keine Artikel in dieser Kategorie.',
+        footer_venue_label: 'Digitaler Guide'
+      }
+    };
+
+    let currentLang = 'tr';
+    let currentVenueData = null;
+    let currentHotelData = null;
     let currentVenueMenu = [];
     let isAllTabHidden = false;
+    let activeCategory = '';
+
+    function getTr(dataObj, key, fallback) {
+      const trMap = (dataObj && typeof dataObj.translations === 'object' && dataObj.translations !== null)
+        ? dataObj.translations
+        : {};
+      if (currentLang !== 'tr' && trMap[currentLang] && trMap[currentLang][key]) {
+        return trMap[currentLang][key];
+      }
+      if (currentLang !== 'tr' && UI_I18N[currentLang] && UI_I18N[currentLang][key]) {
+        return UI_I18N[currentLang][key];
+      }
+      return fallback;
+    }
+
+    function applyDocumentLanguage(lang) {
+      currentLang = UI_I18N[lang] ? lang : 'tr';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      const loadingEl = document.getElementById('loading-text');
+      if (loadingEl) {
+        loadingEl.innerText = UI_I18N[currentLang].loading;
+      }
+    }
+
+    function renderLanguageSwitcher(containerId, onSelectLang) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = SUPPORTED_LANGS.map(l => {
+        const active = l.code === currentLang;
+        return `
+          <button type="button" data-lang="${l.code}"
+                  class="lang-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                    active ? 'brand-bg shadow-sm' : 'v-card v-text border opacity-85 hover:opacity-100'
+                  }">
+            ${l.label}
+          </button>
+        `;
+      }).join('');
+
+      box.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.onclick = () => {
+          const nextLang = btn.getAttribute('data-lang');
+          if (nextLang && nextLang !== currentLang) {
+            onSelectLang(nextLang);
+          }
+        };
+      });
+    }
 
     function isValidHex(val) {
       return typeof val === 'string' && /^#[0-9A-Fa-f]{6}$/.test(val.trim());
@@ -446,32 +654,54 @@
       `;
     }
 
+    function getCategoryLabel(catObj) {
+      if (currentLang !== 'tr' && catObj && catObj.translations && catObj.translations[currentLang] && catObj.translations[currentLang].category) {
+        return catObj.translations[currentLang].category;
+      }
+      return catObj.category || '';
+    }
+
+    function getItemField(item, field, fallback) {
+      if (currentLang !== 'tr' && item && item.translations && item.translations[currentLang] && item.translations[currentLang][field]) {
+        return item.translations[currentLang][field];
+      }
+      return fallback || '';
+    }
+
     function renderMenuItems(selectedCategory) {
       const listEl = document.getElementById('venue-menu-items-list');
-      const categoriesToShow = (!isAllTabHidden && selectedCategory === 'Tümü')
+      const allLabel = getTr(currentVenueData, 'all_tab', UI_I18N[currentLang].all_tab);
+      const emptyMsg = getTr(currentVenueData, 'empty_cat', UI_I18N[currentLang].empty_cat);
+
+      const categoriesToShow = (!isAllTabHidden && selectedCategory === allLabel)
         ? currentVenueMenu
-        : currentVenueMenu.filter(cat => cat.category === selectedCategory);
+        : currentVenueMenu.filter(cat => getCategoryLabel(cat) === selectedCategory);
 
       const cards = [];
       categoriesToShow.forEach(cat => {
+        const catLabel = getCategoryLabel(cat);
         (cat.items || []).forEach(item => {
           const fallbackImg = "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80";
           const imgSrc = (item.image && item.image.trim().startsWith('http')) ? item.image.trim() : fallbackImg;
+          const itemName = getItemField(item, 'name', item.name || '');
+          const itemDesc = getItemField(item, 'description', item.description || '');
+          const itemBadge = getItemField(item, 'badge', item.badge || '');
+
           cards.push(`
             <div class="p-3 rounded-2xl v-card border flex items-start gap-3 shadow-sm">
-              <img src="${imgSrc}" alt="${item.name || ''}"
+              <img src="${imgSrc}" alt="${itemName}"
                    onerror="this.src='${fallbackImg}'"
                    class="w-20 h-20 rounded-xl object-cover shrink-0 border v-border">
               <div class="flex-1 min-w-0">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <h3 class="text-xs font-bold v-text leading-snug">${item.name || ''}</h3>
-                    ${item.badge ? `<span class="px-1.5 py-0.5 rounded-md brand-soft-bg brand-text text-[9px] font-bold uppercase tracking-wide">${item.badge}</span>` : ''}
+                    <h3 class="text-xs font-bold v-text leading-snug">${itemName}</h3>
+                    ${itemBadge ? `<span class="px-1.5 py-0.5 rounded-md brand-soft-bg brand-text text-[9px] font-bold uppercase tracking-wide">${itemBadge}</span>` : ''}
                   </div>
                   <span class="text-xs font-black brand-text shrink-0">${item.price || ''}</span>
                 </div>
-                ${item.description ? `<p class="text-[11px] v-muted mt-1 leading-relaxed">${item.description}</p>` : ''}
-                <p class="text-[10px] v-muted opacity-75 mt-1.5">${cat.category || ''}</p>
+                ${itemDesc ? `<p class="text-[11px] v-muted mt-1 leading-relaxed">${itemDesc}</p>` : ''}
+                <p class="text-[10px] v-muted opacity-75 mt-1.5">${catLabel}</p>
               </div>
             </div>
           `);
@@ -480,33 +710,37 @@
 
       listEl.innerHTML = cards.length > 0
         ? cards.join('')
-        : `<p class="text-center text-xs v-muted py-8">Bu kategoride ürün bulunmuyor.</p>`;
+        : `<p class="text-center text-xs v-muted py-8">${emptyMsg}</p>`;
     }
 
-    function setupMenuDrawer(data) {
+    function setupMenuDrawer(data, resetActive = false) {
       currentVenueMenu = Array.isArray(data.menu_items) ? data.menu_items : [];
       isAllTabHidden = Boolean(data.hide_all_tab);
       if (currentVenueMenu.length === 0) return;
 
       document.getElementById('venue-menu-trigger-section').classList.remove('hidden');
-      document.getElementById('menu-drawer-venue-name').innerText = data.name || '';
-      document.getElementById('venue-menu-btn-title').innerText = data.menu_btn_title || 'Menüyü Aç';
-      document.getElementById('venue-menu-btn-subtitle').innerText = data.menu_btn_subtitle || 'Görseller, güncel fiyatlar ve kategoriler';
-      document.getElementById('venue-menu-btn-badge').innerText = data.menu_btn_badge || 'Menü';
-      document.getElementById('menu-drawer-title').innerText = data.menu_drawer_title || 'Güncel Menü';
-      document.getElementById('menu-drawer-back-text').innerText = data.menu_back_text || 'Geri Dön';
+      document.getElementById('menu-drawer-venue-name').innerText = getTr(data, 'name', data.name || '');
+      document.getElementById('venue-menu-btn-title').innerText = getTr(data, 'menu_btn_title', data.menu_btn_title || UI_I18N[currentLang].menu_btn_title);
+      document.getElementById('venue-menu-btn-subtitle').innerText = getTr(data, 'menu_btn_subtitle', data.menu_btn_subtitle || UI_I18N[currentLang].menu_btn_subtitle);
+      document.getElementById('venue-menu-btn-badge').innerText = getTr(data, 'menu_btn_badge', data.menu_btn_badge || UI_I18N[currentLang].menu_btn_badge);
+      document.getElementById('menu-drawer-title').innerText = getTr(data, 'menu_drawer_title', data.menu_drawer_title || UI_I18N[currentLang].menu_drawer_title);
+      document.getElementById('menu-drawer-back-text').innerText = getTr(data, 'menu_back_text', data.menu_back_text || UI_I18N[currentLang].menu_back_text);
 
       const tabsEl = document.getElementById('menu-category-tabs');
+      const allLabel = getTr(data, 'all_tab', UI_I18N[currentLang].all_tab);
       const rawCats = currentVenueMenu
-        .map(c => c.category)
+        .map(c => getCategoryLabel(c))
         .filter(cat => cat && (!isAllTabHidden || cat.trim().toLowerCase() !== 'tümü'));
 
-      const categories = isAllTabHidden ? rawCats : ['Tümü', ...rawCats];
+      const categories = isAllTabHidden ? rawCats : [allLabel, ...rawCats];
 
-      let activeCat = categories[0] || '';
+      if (resetActive || !categories.includes(activeCategory)) {
+        activeCategory = categories[0] || '';
+      }
+
       const drawTabs = () => {
         tabsEl.innerHTML = categories.map(cat => {
-          const active = cat === activeCat;
+          const active = cat === activeCategory;
           return `
             <button type="button" data-cat="${cat}"
                     class="menu-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
@@ -521,15 +755,15 @@
 
         tabsEl.querySelectorAll('.menu-cat-btn').forEach(btn => {
           btn.onclick = () => {
-            activeCat = btn.getAttribute('data-cat');
+            activeCategory = btn.getAttribute('data-cat');
             drawTabs();
-            renderMenuItems(activeCat);
+            renderMenuItems(activeCategory);
           };
         });
       };
 
       drawTabs();
-      renderMenuItems(activeCat);
+      renderMenuItems(activeCategory);
 
       const drawer = document.getElementById('menu-drawer');
       document.getElementById('open-menu-tab-btn').onclick = () => {
@@ -540,6 +774,57 @@
         drawer.classList.add('hidden');
         document.body.classList.remove('overflow-hidden');
       };
+    }
+
+    function renderVenueView(data, resetMenuCat = false) {
+      applyDocumentLanguage(currentLang);
+      renderLanguageSwitcher('venue-lang-switcher', (nextLang) => {
+        currentLang = nextLang;
+        renderVenueView(currentVenueData, true);
+      });
+
+      const venueName = getTr(data, 'name', data.name || '');
+      document.title = venueName || 'Dijital Menü';
+      document.getElementById('venue-name').innerText = venueName;
+      document.getElementById('footer-venue-name').innerText = venueName;
+      document.getElementById('footer-venue-label').innerText = getTr(data, 'footer_text', data.footer_text || UI_I18N[currentLang].footer_venue_label);
+
+      if (data.location_text === '') {
+        document.getElementById('venue-location-row').classList.add('hidden');
+      } else {
+        document.getElementById('venue-location-row').classList.remove('hidden');
+        document.getElementById('venue-location-text').innerText = getTr(data, 'location_text', data.location_text || 'Taksim, İstanbul');
+      }
+
+      if (data.google_review_url && data.google_review_url.trim().startsWith('http')) {
+        document.getElementById('venue-review-link').href = data.google_review_url.trim();
+        document.getElementById('venue-review-title').innerText = getTr(data, 'review_btn_title', data.review_btn_title || UI_I18N[currentLang].review_btn_title);
+        document.getElementById('venue-review-subtitle').innerText = getTr(data, 'review_btn_subtitle', data.review_btn_subtitle || UI_I18N[currentLang].review_btn_subtitle);
+        document.getElementById('venue-review-section').classList.remove('hidden');
+      }
+
+      if (data.wifi_ssid || data.wifi_password) {
+        const copyDefault = getTr(data, 'copy_btn', data.wifi_copy_text || UI_I18N[currentLang].copy_btn);
+        const copiedText = getTr(data, 'copied_btn', UI_I18N[currentLang].copied_btn);
+        document.getElementById('venue-wifi-section').classList.remove('hidden');
+        document.getElementById('venue-wifi-title').innerText = getTr(data, 'wifi_title', data.wifi_title || UI_I18N[currentLang].wifi_title);
+        document.getElementById('venue-wifi-pass-label').innerText = getTr(data, 'wifi_pass_label', UI_I18N[currentLang].wifi_pass_label);
+        document.getElementById('venue-wifi-ssid').innerText = data.wifi_ssid || '';
+        document.getElementById('venue-wifi-pass').innerText = data.wifi_password || '';
+
+        const copyBtn = document.getElementById('venue-copy-btn');
+        copyBtn.innerText = copyDefault;
+        copyBtn.onclick = async () => {
+          if (!data.wifi_password) return;
+          await navigator.clipboard.writeText(data.wifi_password);
+          copyBtn.innerText = copiedText;
+          setTimeout(() => {
+            copyBtn.innerText = copyDefault;
+          }, 2000);
+        };
+      }
+
+      setupMenuDrawer(data, resetMenuCat);
     }
 
     async function loadVenueData(venueSlug) {
@@ -559,6 +844,7 @@
           return;
         }
 
+        currentVenueData = data;
         applyFullVenueTheme(data);
 
         if (data.logo_url && data.logo_url.trim().startsWith('http')) {
@@ -571,49 +857,79 @@
           };
         }
 
-        document.title = data.name || 'Dijital Menü';
-        document.getElementById('venue-name').innerText = data.name || '';
-        document.getElementById('footer-venue-name').innerText = data.name || '';
-        document.getElementById('footer-venue-label').innerText = data.footer_text || 'Dijital Rehber';
-
-        if (data.location_text === '') {
-          document.getElementById('venue-location-row').classList.add('hidden');
-        } else {
-          document.getElementById('venue-location-text').innerText = data.location_text || 'Taksim, İstanbul';
-        }
-
-        if (data.google_review_url && data.google_review_url.trim().startsWith('http')) {
-          document.getElementById('venue-review-link').href = data.google_review_url.trim();
-          document.getElementById('venue-review-title').innerText = data.review_btn_title || "Google'da Bizi Değerlendir";
-          document.getElementById('venue-review-subtitle').innerText = data.review_btn_subtitle || '10 saniyenizi ayırın ⭐⭐⭐⭐⭐';
-          document.getElementById('venue-review-section').classList.remove('hidden');
-        }
-
-        if (data.wifi_ssid || data.wifi_password) {
-          const copyDefault = data.wifi_copy_text || 'Kopyala';
-          document.getElementById('venue-wifi-section').classList.remove('hidden');
-          document.getElementById('venue-wifi-title').innerText = data.wifi_title || 'Ücretsiz Wi-Fi';
-          document.getElementById('venue-wifi-ssid').innerText = data.wifi_ssid || '';
-          document.getElementById('venue-wifi-pass').innerText = data.wifi_password || '';
-
-          const copyBtn = document.getElementById('venue-copy-btn');
-          copyBtn.innerText = copyDefault;
-          copyBtn.onclick = async () => {
-            if (!data.wifi_password) return;
-            await navigator.clipboard.writeText(data.wifi_password);
-            copyBtn.innerText = 'Kopyalandı!';
-            setTimeout(() => {
-              copyBtn.innerText = copyDefault;
-            }, 2000);
-          };
-        }
-
-        setupMenuDrawer(data);
+        renderVenueView(data, true);
 
         document.getElementById('loading').classList.add('hidden');
         document.getElementById('venue-app').classList.remove('hidden');
       } catch (err) {
         showError('Beklenmeyen Hata', err.message);
+      }
+    }
+
+    function renderHotelView(data) {
+      applyDocumentLanguage(currentLang);
+      renderLanguageSwitcher('hotel-lang-switcher', (nextLang) => {
+        currentLang = nextLang;
+        renderHotelView(currentHotelData);
+      });
+
+      const hotelName = getTr(data, 'name', data.name || '');
+      document.title = hotelName || 'Digital Guest Guide';
+      document.getElementById('hotel-name').innerText = hotelName;
+      document.getElementById('footer-hotel-name').innerText = hotelName;
+      document.getElementById('footer-hotel-label').innerText = getTr(data, 'footer_text', data.footer_text || 'Digital Guest Assistant');
+      document.getElementById('hotel-address').innerText = getTr(data, 'address', data.address || '');
+      document.getElementById('wifi-name').innerText = data.wifi_name || '';
+      document.getElementById('wifi-pass').innerText = data.wifi_pass || '';
+
+      document.getElementById('hotel-review-title').innerText = getTr(data, 'review_btn_title', data.review_btn_title || 'Rate Us on Google');
+      document.getElementById('hotel-review-subtitle').innerText = getTr(data, 'review_btn_subtitle', data.review_btn_subtitle || 'Takes 10 seconds ⭐⭐⭐⭐⭐');
+      document.getElementById('hotel-back-home-title').innerText = getTr(data, 'back_home_title', data.back_home_title || 'Back to Hotel');
+      document.getElementById('hotel-back-home-subtitle').innerText = getTr(data, 'back_home_subtitle', data.back_home_subtitle || '1-Tap GPS route');
+      document.getElementById('hotel-pharmacy-title').innerText = getTr(data, 'pharmacy_title', data.pharmacy_title || 'Pharmacy');
+      document.getElementById('hotel-pharmacy-subtitle').innerText = getTr(data, 'pharmacy_subtitle', data.pharmacy_subtitle || 'Nearest drug store');
+      document.getElementById('hotel-wifi-title').innerText = getTr(data, 'wifi_title', data.wifi_title || 'High-Speed Wi-Fi');
+      document.getElementById('hotel-wifi-pass-label').innerText = getTr(data, 'wifi_pass_label', data.wifi_pass_label || 'Pass:');
+      document.getElementById('hotel-whatsapp-badge').innerText = getTr(data, 'whatsapp_badge_title', data.whatsapp_badge_title || 'Front Desk');
+      document.getElementById('hotel-whatsapp-title').innerText = getTr(data, 'whatsapp_title', data.whatsapp_title || 'Need Anything?');
+      document.getElementById('hotel-whatsapp-subtitle').innerText = getTr(data, 'whatsapp_subtitle', data.whatsapp_subtitle || '24/7 WhatsApp help');
+      document.getElementById('hotel-currency-title').innerText = getTr(data, 'currency_section_title', data.currency_section_title || 'Trusted Currency & ATM');
+      document.getElementById('hotel-currency-badge').innerText = getTr(data, 'currency_section_badge', data.currency_section_badge || 'Fair Rates');
+      document.getElementById('hotel-transit-title').innerText = getTr(data, 'transit_section_title', data.transit_section_title || 'Public Transit Guide');
+      document.getElementById('hotel-transit-badge').innerText = getTr(data, 'transit_section_badge', data.transit_section_badge || 'Quick Tips');
+      document.getElementById('hotel-places-title').innerText = getTr(data, 'places_section_title', data.places_section_title || 'Nearby Top Food & Coffee');
+      document.getElementById('hotel-places-badge').innerText = getTr(data, 'places_section_badge', data.places_section_badge || 'Staff Picks');
+
+      if (data.google_review_url) document.getElementById('review-link').href = data.google_review_url;
+      if (data.name && data.address) {
+        document.getElementById('back-home-link').href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(data.name + ' ' + data.address)}`;
+      }
+      if (data.pharmacy_url) document.getElementById('pharmacy-link').href = data.pharmacy_url;
+      if (data.whatsapp_phone) {
+        document.getElementById('whatsapp-link').href = `https://wa.me/${data.whatsapp_phone}?text=Hello,%20I%20am%20a%20guest%20at%20${encodeURIComponent(data.name || 'hotel')}`;
+      }
+
+      const placesList = document.getElementById('places-container');
+      if (placesList && data.places && Array.isArray(data.places) && data.places.length > 0) {
+        placesList.innerHTML = data.places.map(p => {
+          const pName = getItemField(p, 'name', p.name || '');
+          const pDesc = getItemField(p, 'desc', p.desc || '');
+          return `
+            <a href="${p.url || '#'}" target="_blank"
+               class="p-3 rounded-xl v-card border flex items-center justify-between hover:opacity-95 transition shadow-sm">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg brand-soft-bg brand-text flex items-center justify-center shrink-0 text-xs">
+                  <i class="fa-solid ${p.icon || 'fa-utensils'}"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold v-text">${pName} <span class="v-muted font-normal">(${p.rating || ''})</span></p>
+                  <p class="text-[10px] v-muted">${pDesc}</p>
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-right v-muted text-xs"></i>
+            </a>
+          `;
+        }).join('');
       }
     }
 
@@ -630,6 +946,7 @@
           return;
         }
 
+        currentHotelData = data;
         applyFullVenueTheme(data);
 
         if (data.logo_url && data.logo_url.trim().startsWith('http')) {
@@ -642,59 +959,7 @@
           };
         }
 
-        document.title = data.name || 'Digital Guest Guide';
-        document.getElementById('hotel-name').innerText = data.name || '';
-        document.getElementById('footer-hotel-name').innerText = data.name || '';
-        document.getElementById('footer-hotel-label').innerText = data.footer_text || 'Digital Guest Assistant';
-        document.getElementById('hotel-address').innerText = data.address || '';
-        document.getElementById('wifi-name').innerText = data.wifi_name || '';
-        document.getElementById('wifi-pass').innerText = data.wifi_pass || '';
-
-        document.getElementById('hotel-review-title').innerText = data.review_btn_title || 'Rate Us on Google';
-        document.getElementById('hotel-review-subtitle').innerText = data.review_btn_subtitle || 'Takes 10 seconds ⭐⭐⭐⭐⭐';
-        document.getElementById('hotel-back-home-title').innerText = data.back_home_title || 'Back to Hotel';
-        document.getElementById('hotel-back-home-subtitle').innerText = data.back_home_subtitle || '1-Tap GPS route';
-        document.getElementById('hotel-pharmacy-title').innerText = data.pharmacy_title || 'Pharmacy';
-        document.getElementById('hotel-pharmacy-subtitle').innerText = data.pharmacy_subtitle || 'Nearest drug store';
-        document.getElementById('hotel-wifi-title').innerText = data.wifi_title || 'High-Speed Wi-Fi';
-        document.getElementById('hotel-wifi-pass-label').innerText = data.wifi_pass_label || 'Pass:';
-        document.getElementById('hotel-whatsapp-badge').innerText = data.whatsapp_badge_title || 'Front Desk';
-        document.getElementById('hotel-whatsapp-title').innerText = data.whatsapp_title || 'Need Anything?';
-        document.getElementById('hotel-whatsapp-subtitle').innerText = data.whatsapp_subtitle || '24/7 WhatsApp help';
-        document.getElementById('hotel-currency-title').innerText = data.currency_section_title || 'Trusted Currency & ATM';
-        document.getElementById('hotel-currency-badge').innerText = data.currency_section_badge || 'Fair Rates';
-        document.getElementById('hotel-transit-title').innerText = data.transit_section_title || 'Public Transit Guide';
-        document.getElementById('hotel-transit-badge').innerText = data.transit_section_badge || 'Quick Tips';
-        document.getElementById('hotel-places-title').innerText = data.places_section_title || 'Nearby Top Food & Coffee';
-        document.getElementById('hotel-places-badge').innerText = data.places_section_badge || 'Staff Picks';
-
-        if (data.google_review_url) document.getElementById('review-link').href = data.google_review_url;
-        if (data.name && data.address) {
-          document.getElementById('back-home-link').href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(data.name + ' ' + data.address)}`;
-        }
-        if (data.pharmacy_url) document.getElementById('pharmacy-link').href = data.pharmacy_url;
-        if (data.whatsapp_phone) {
-          document.getElementById('whatsapp-link').href = `https://wa.me/${data.whatsapp_phone}?text=Hello,%20I%20am%20a%20guest%20at%20${encodeURIComponent(data.name || 'hotel')}`;
-        }
-
-        const placesList = document.getElementById('places-container');
-        if (placesList && data.places && Array.isArray(data.places) && data.places.length > 0) {
-          placesList.innerHTML = data.places.map(p => `
-            <a href="${p.url || '#'}" target="_blank"
-               class="p-3 rounded-xl v-card border flex items-center justify-between hover:opacity-95 transition shadow-sm">
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg brand-soft-bg brand-text flex items-center justify-center shrink-0 text-xs">
-                  <i class="fa-solid ${p.icon || 'fa-utensils'}"></i>
-                </div>
-                <div>
-                  <p class="text-xs font-semibold v-text">${p.name || ''} <span class="v-muted font-normal">(${p.rating || ''})</span></p>
-                  <p class="text-[10px] v-muted">${p.desc || ''}</p>
-                </div>
-              </div>
-              <i class="fa-solid fa-chevron-right v-muted text-xs"></i>
-            </a>
-          `).join('');
-        }
+        renderHotelView(data);
 
         document.getElementById('loading').classList.add('hidden');
         document.getElementById('hotel-app').classList.remove('hidden');
@@ -705,6 +970,12 @@
 
     async function initApp() {
       const params = new URLSearchParams(window.location.search);
+      const langParam = (params.get('lang') || '').toLowerCase();
+      if (UI_I18N[langParam]) {
+        currentLang = langParam;
+      }
+      applyDocumentLanguage(currentLang);
+
       const hotelSlug = params.get('otel');
 
       if (hotelSlug) {
