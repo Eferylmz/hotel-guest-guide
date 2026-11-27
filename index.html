@@ -537,6 +537,13 @@
       'начинки', 'ingredientes', 'garnitures', 'zutaten'
     ];
 
+    function isToppingsCategory(catObj) {
+      if (!catObj) return false;
+      const raw = (catObj.category || '').trim().toLocaleLowerCase('tr-TR');
+      const loc = getCategoryLabel(catObj).trim().toLocaleLowerCase('tr-TR');
+      return TOPPINGS_CAT_NAMES.includes(raw) || TOPPINGS_CAT_NAMES.includes(loc);
+    }
+
     let currentLang = 'tr';
     let currentVenueData = null;
     let currentHotelData = null;
@@ -727,9 +734,7 @@
       const cards = [];
       categoriesToShow.forEach(cat => {
         const catLabel = getCategoryLabel(cat);
-        const rawCat = (cat.category || '').trim().toLowerCase();
-        const locCat = catLabel.trim().toLowerCase();
-        const isToppingsCat = TOPPINGS_CAT_NAMES.includes(rawCat) || TOPPINGS_CAT_NAMES.includes(locCat);
+        const isToppingsCat = isToppingsCategory(cat);
 
         (cat.items || []).forEach(item => {
           const fallbackImg = "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80";
@@ -741,7 +746,7 @@
 
           cards.push(`
             <div ${isToppingsCat ? `data-topping-name="${itemName.replace(/"/g, '&quot;')}"` : ''}
-                 class="${isToppingsCat ? 'topping-card cursor-pointer' : ''} p-3 rounded-2xl v-card border ${isChecked ? 'brand-border' : ''} flex items-start gap-3 shadow-sm transition">
+                 class="${isToppingsCat ? 'topping-card cursor-pointer select-none' : ''} p-3 rounded-2xl v-card border ${isChecked ? 'brand-border' : ''} flex items-center gap-3 shadow-sm transition">
               <img src="${imgSrc}" alt="${itemName}"
                    onerror="this.src='${fallbackImg}'"
                    class="w-16 h-16 rounded-xl object-cover shrink-0 border v-border">
@@ -751,14 +756,18 @@
                     <h3 class="text-xs font-bold v-text leading-snug">${itemName}</h3>
                     ${itemBadge ? `<span class="px-1.5 py-0.5 rounded-md brand-soft-bg brand-text text-[9px] font-bold uppercase tracking-wide">${itemBadge}</span>` : ''}
                   </div>
-                  ${isToppingsCat
-                    ? `<input type="checkbox" ${isChecked ? 'checked' : ''} class="topping-checkbox w-4 h-4 accent-amber-500 rounded cursor-pointer shrink-0">`
-                    : `<span class="text-xs font-black brand-text shrink-0">${item.price || ''}</span>`
-                  }
+                  ${!isToppingsCat ? `<span class="text-xs font-black brand-text shrink-0">${item.price || ''}</span>` : ''}
                 </div>
                 ${itemDesc ? `<p class="text-[11px] v-muted mt-1 leading-relaxed">${itemDesc}</p>` : ''}
                 <p class="text-[10px] v-muted opacity-75 mt-1.5">${catLabel}</p>
               </div>
+              ${isToppingsCat ? `
+                <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${
+                  isChecked ? 'brand-bg border-transparent' : 'v-border bg-transparent'
+                }">
+                  ${isChecked ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                </div>
+              ` : ''}
             </div>
           `);
         });
@@ -770,9 +779,7 @@
 
       listEl.querySelectorAll('.topping-card').forEach(card => {
         const tName = card.getAttribute('data-topping-name');
-        const cb = card.querySelector('.topping-checkbox');
-        const toggle = (e) => {
-          if (e && e.target === cb) return;
+        card.onclick = () => {
           if (selectedToppings.includes(tName)) {
             selectedToppings = selectedToppings.filter(x => x !== tName);
           } else {
@@ -780,17 +787,6 @@
           }
           renderMenuItems(selectedCategory);
         };
-        card.onclick = toggle;
-        if (cb) {
-          cb.onchange = () => {
-            if (cb.checked && !selectedToppings.includes(tName)) {
-              selectedToppings.push(tName);
-            } else if (!cb.checked) {
-              selectedToppings = selectedToppings.filter(x => x !== tName);
-            }
-            renderMenuItems(selectedCategory);
-          };
-        }
       });
 
       renderToppingSummary(listEl);
