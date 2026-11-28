@@ -316,7 +316,7 @@
           </div>
         </div>
         <div class="p-3 rounded-xl border v-border space-y-2" style="background:var(--bg);">
-          <label class="block text-[11px] font-bold v-muted">Görsel (Otomatik 800px sıkıştırılır)</label>
+          <label class="block text-[11px] font-bold v-muted">Görsel (Otomatik 600px optimize edilir)</label>
           <div class="flex items-center gap-3">
             <img id="item-img-preview" src="" class="w-12 h-12 rounded-lg object-cover border v-border hidden">
             <div class="flex-1 min-w-0">
@@ -471,8 +471,8 @@
       return Number.isNaN(num) ? 0 : num;
     }
 
-    // GÖRSEL SIKIŞTIRMA (Max 800px genişlik, JPEG %78)
-    function compressImageFile(file, maxWidth = 800, quality = 0.78) {
+    // GÖRSEL SIKIŞTIRMA (Max 600px genişlik, JPEG %72 -> ~60-75 KB)
+    function compressImageFile(file, maxWidth = 600, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (event) => {
@@ -762,14 +762,14 @@
       const file = ev.target.files[0];
       if (!file) return;
       const statusEl = document.getElementById('upload-status');
-      statusEl.textContent = 'Görsel sıkıştırılıyor ve yükleniyor...';
+      statusEl.textContent = 'Görsel optimize ediliyor ve yükleniyor...';
 
       let uploadBlob = file;
       let ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
       let contentType = file.type || 'image/jpeg';
 
       try {
-        uploadBlob = await compressImageFile(file, 800, 0.78);
+        uploadBlob = await compressImageFile(file, 600, 0.72);
         ext = 'jpg';
         contentType = 'image/jpeg';
       } catch (_) {
@@ -780,7 +780,7 @@
       const path = `${entitySlug}/${Date.now()}.${ext}`;
 
       const { error } = await sb.storage.from('menu-images').upload(path, uploadBlob, {
-        cacheControl: '3600',
+        cacheControl: '31536000',
         contentType,
         upsert: false
       });
@@ -795,7 +795,7 @@
       const prev = document.getElementById('item-img-preview');
       prev.src = data.publicUrl;
       prev.classList.remove('hidden');
-      statusEl.textContent = `Sıkıştırıldı ve yüklendi (~${kbSize} KB)`;
+      statusEl.textContent = `Optimize edildi ve yüklendi (~${kbSize} KB)`;
     }
 
     // ================= OTEL =================
