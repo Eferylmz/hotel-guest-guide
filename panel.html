@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>İşletme Yönetim Paneli</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0c0a09;
+      --card: #1c1917;
+      --text: #f5f5f4;
+      --muted: #a8a29e;
+      --border: #292524;
+      --brand: #f59e0b;
+      --brand-soft: rgba(245, 158, 11, 0.14);
+      --brand-border: rgba(245, 158, 11, 0.35);
+      --brand-text-on: #0c0a09;
+    }
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    .v-card { background-color: var(--card); border-color: var(--border); }
+    .v-muted { color: var(--muted); }
+    .v-border { border-color: var(--border); }
+    .brand-bg { background-color: var(--brand); color: var(--brand-text-on); }
+    .brand-soft-bg { background-color: var(--brand-soft); color: var(--brand); }
+    .brand-text { color: var(--brand); }
+    .brand-border { border-color: var(--brand-border); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2 border v-border" style="background:#1c1917;color:#f5f5f4;">
+    <i id="toast-icon" class="fa-solid fa-circle-check brand-text"></i>
+    <span id="toast-msg">İşlem başarılı</span>
+  </div>
+
+  <!-- 1. PIN GİRİŞ EKRANI -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="v-card border w-full max-w-sm rounded-2xl p-6 shadow-2xl text-center space-y-5">
+      <div class="w-14 h-14 rounded-2xl brand-soft-bg border brand-border flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <div>
+        <h1 class="text-lg font-extrabold">İşletme Yönetim Paneli</h1>
+        <p id="login-slug-badge" class="text-[11px] font-mono v-muted mt-1 px-2.5 py-0.5 rounded-full border v-border inline-block"></p>
+      </div>
+
+      <form id="login-form" class="space-y-3.5 text-left">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider v-muted mb-1.5">Yönetici PIN Kodu</label>
+          <input type="password" id="pin-input" inputmode="numeric" maxlength="8" required placeholder="••••"
+                 class="w-full text-center text-xl tracking-[0.45em] font-extrabold py-3 px-4 rounded-xl border v-border outline-none focus:border-amber-500"
+                 style="background:var(--bg);color:var(--text);">
+        </div>
+        <button type="submit" id="login-btn"
+                class="w-full brand-bg font-extrabold py-3 rounded-xl text-sm shadow-lg active:scale-[0.99] transition flex items-center justify-center gap-2">
+          <span>Giriş Yap</span>
+          <i class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
+      </form>
+      <p id="login-error" class="text-red-400 text-xs font-semibold hidden"></p>
+    </div>
+  </div>
+
+  <!-- 2. PANEL ANA EKRANI -->
+  <div id="dashboard-screen" class="hidden">
+    <header class="sticky top-0 z-30 border-b v-border backdrop-blur-md" style="background:rgba(12,10,9,0.92);">
+      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl brand-soft-bg border brand-border flex items-center justify-center shrink-0 overflow-hidden">
+            <img id="venue-logo" src="" alt="Logo" class="hidden w-full h-full object-cover">
+            <i id="venue-icon-fallback" class="fa-solid fa-utensils"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 id="venue-name" class="font-extrabold text-sm truncate">Mekan Adı</h1>
+            <a id="live-menu-link" href="#" target="_blank" class="text-[11px] brand-text font-semibold hover:underline inline-flex items-center gap-1">
+              <span>Canlı Menüyü Aç</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+            </a>
+          </div>
+        </div>
+        <button onclick="logout()" type="button" class="px-3 py-2 rounded-xl v-card border text-xs font-bold v-muted hover:text-white transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+
+      <div class="max-w-3xl mx-auto px-4 flex gap-6 border-t v-border text-xs font-bold">
+        <button onclick="switchTab('menu')" id="tab-menu" type="button" class="py-3 border-b-2 brand-border brand-text flex items-center gap-1.5">
+          <i class="fa-solid fa-utensils"></i> Menü & Fiyatlar
+        </button>
+        <button onclick="switchTab('settings')" id="tab-settings" type="button" class="py-3 border-b-2 border-transparent v-muted flex items-center gap-1.5">
+          <i class="fa-solid fa-sliders"></i> Wi-Fi & Ayarlar
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+      <!-- MENÜ SEKMESİ -->
+      <section id="section-menu" class="space-y-3.5">
+        <div class="v-card border rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+          <div class="flex items-center gap-2 ml-auto">
+            <button onclick="sortActiveCategoryByPrice()" type="button"
+                    class="px-3 py-2 rounded-xl border v-border text-xs font-bold v-muted hover:text-white transition flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-up-1-9 brand-text"></i> Fiyat Sırala
+            </button>
+            <button onclick="openItemModal()" type="button"
+                    class="px-3.5 py-2 rounded-xl brand-bg text-xs font-extrabold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Yeni Ürün
+            </button>
+          </div>
+        </div>
+
+        <div id="items-list" class="flex flex-col gap-2.5"></div>
+      </section>
+
+      <!-- AYARLAR SEKMESİ -->
+      <section id="section-settings" class="hidden space-y-3.5">
+        <div class="v-card border rounded-2xl p-4 space-y-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider brand-text flex items-center gap-1.5">
+            <i class="fa-solid fa-wifi"></i> Wi-Fi Bilgileri
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold v-muted mb-1">Wi-Fi Ağ Adı (SSID)</label>
+              <input type="text" id="setting-wifi-ssid" class="w-full px-3 py-2.5 rounded-xl border v-border text-xs font-semibold outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold v-muted mb-1">Wi-Fi Şifresi</label>
+              <input type="text" id="setting-wifi-pass" class="w-full px-3 py-2.5 rounded-xl border v-border text-xs font-mono outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+            </div>
+          </div>
+        </div>
+
+        <div class="v-card border rounded-2xl p-4 flex items-center justify-between gap-4">
+          <div>
+            <p class="text-xs font-extrabold">"Tümü" Sekmesini Gizle</p>
+            <p class="text-[11px] v-muted mt-0.5">Menü açıldığında doğrudan ilk kategori sekmesi gösterilir.</p>
+          </div>
+          <input type="checkbox" id="setting-hide-all" class="w-5 h-5 accent-amber-500 rounded cursor-pointer">
+        </div>
+      </section>
+    </main>
+
+    <!-- SABİT KAYDET ÇUBUĞU -->
+    <div class="fixed bottom-0 inset-x-0 border-t v-border p-3 z-30 backdrop-blur-md" style="background:rgba(12,10,9,0.94);">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+        <span id="unsaved-indicator" class="text-[11px] font-bold text-amber-400 hidden">
+          <i class="fa-solid fa-circle-dot mr-1"></i> Kaydedilmemiş değişiklik var
+        </span>
+        <button onclick="saveChanges()" id="save-btn" type="button"
+                class="ml-auto px-5 py-3 rounded-xl brand-bg font-extrabold text-xs shadow-lg active:scale-[0.99] transition flex items-center gap-2">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span>Değişiklikleri Kaydet</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÜRÜN EKLE / DÜZENLE MODALI -->
+  <div id="item-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4" style="background:rgba(0,0,0,0.75);">
+    <div class="v-card border w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 max-h-[92vh] overflow-y-auto space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between border-b v-border pb-3">
+        <h3 id="modal-title" class="text-sm font-extrabold">Ürünü Düzenle</h3>
+        <button onclick="closeItemModal()" type="button" class="w-8 h-8 rounded-lg border v-border v-muted hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="item-form" class="space-y-3">
+        <input type="hidden" id="edit-cat-idx">
+        <input type="hidden" id="edit-item-idx">
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold v-muted mb-1">Kategori *</label>
+            <input type="text" id="item-category" list="cat-datalist" required placeholder="Örn: Kumpir"
+                   class="w-full px-3 py-2 rounded-xl border v-border text-xs font-bold outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+            <datalist id="cat-datalist"></datalist>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold v-muted mb-1">Fiyat (Örn: ₺500 veya 500) *</label>
+            <input type="text" id="item-price" required placeholder="₺500"
+                   class="w-full px-3 py-2 rounded-xl border v-border text-xs font-extrabold brand-text outline-none focus:border-amber-500" style="background:var(--bg);">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold v-muted mb-1">Ürün Adı (TR) *</label>
+          <input type="text" id="item-name" required placeholder="Örn: Çift Kaşarlı Kumpir"
+                 class="w-full px-3 py-2 rounded-xl border v-border text-xs font-bold outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold v-muted mb-1">Açıklama</label>
+          <textarea id="item-desc" rows="2" placeholder="Ürün açıklaması..."
+                    class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold v-muted mb-1">Rozet</label>
+            <input type="text" id="item-badge" placeholder="Popüler / Şef Seçimi"
+                   class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold v-muted mb-1">Durum</label>
+            <select id="item-hidden" class="w-full px-3 py-2 rounded-xl border v-border text-xs font-bold outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+              <option value="false">Menüde Görünür</option>
+              <option value="true">Gizli (Tükendi / Pasif)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl border v-border space-y-2" style="background:var(--bg);">
+          <label class="block text-[11px] font-bold v-muted">Görsel (Supabase menu-images)</label>
+          <div class="flex items-center gap-3">
+            <img id="item-img-preview" src="" class="w-12 h-12 rounded-lg object-cover border v-border hidden">
+            <div class="flex-1 min-w-0">
+              <input type="file" id="item-img-file" accept="image/*" onchange="uploadImage(event)" class="block w-full text-[11px] v-muted">
+              <span id="upload-status" class="text-[10px] v-muted block mt-0.5">Dosya seçin veya URL girin</span>
+            </div>
+          </div>
+          <input type="url" id="item-image-url" placeholder="https://jedmqqyvehtosllluwmr.supabase.co/storage/v1/object/public/menu-images/..."
+                 class="w-full px-2.5 py-1.5 rounded-lg border v-border text-[11px] v-muted outline-none" style="background:var(--card);">
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" id="delete-item-btn" onclick="deleteItem()"
+                  class="px-3.5 py-2.5 rounded-xl border border-red-500/40 text-red-400 text-xs font-bold hidden">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl brand-bg font-extrabold text-xs shadow-md">
+            Listeye Uygula
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://jedmqqyvehtosllluwmr.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplZG1xcXl2ZWh0b3NsbGx1d21yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA5MzM4NjcsImV4cCI6MjEwNjUwOTg2N30.OQWi4LcdQJUDQ5Z0WFmrsjDMUICBGsoo4iIgt61rbYM";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const params = new URLSearchParams(window.location.search);
+    const venueSlug = (params.get('mekan') || 'md-kumpir-waffle-taksim').trim();
+    document.getElementById('login-slug-badge').textContent = venueSlug;
+
+    let currentPin = '';
+    let venueInfo = null;
+    // Yapı: [{ category: "Kumpir", translations: {...}, items: [ { name, price, description, badge, image, hidden, translations } ] }]
+    let menuCategories = [];
+    let activeCatIndex = 0;
+    let isDirty = false;
+
+    function notify(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function markDirty() {
+      isDirty = true;
+      document.getElementById('unsaved-indicator').classList.remove('hidden');
+    }
+
+    function extractTrText(val) {
+      if (!val) return '';
+      if (typeof val === 'object') return val.tr || val.en || Object.values(val)[0] || '';
+      return String(val);
+    }
+
+    function mergeTrText(orig, newTr) {
+      if (orig && typeof orig === 'object') {
+        return { ...orig, tr: newTr };
+      }
+      return newTr;
+    }
+
+    function parseNumericPrice(priceVal) {
+      if (typeof priceVal === 'number') return priceVal;
+      const num = parseFloat(String(priceVal || '0').replace(/[^\d.,-]/g, '').replace(',', '.'));
+      return Number.isNaN(num) ? 0 : num;
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pin = document.getElementById('pin-input').value.trim();
+      const btn = document.getElementById('login-btn');
+      const errEl = document.getElementById('login-error');
+
+      btn.disabled = true;
+      errEl.classList.add('hidden');
+
+      const { data, error } = await sb.rpc('verify_venue_panel', {
+        p_slug: venueSlug,
+        p_pin: pin
+      });
+
+      btn.disabled = false;
+
+      if (error || !data || !data.success) {
+        errEl.textContent = (data && data.message) || 'PIN doğrulanamadı.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      currentPin = pin;
+      venueInfo = data.data;
+      menuCategories = Array.isArray(venueInfo.menu_items) ? JSON.parse(JSON.stringify(venueInfo.menu_items)) : [];
+      activeCatIndex = 0;
+
+      if (venueInfo.theme_color && /^#[0-9A-Fa-f]{6}$/.test(venueInfo.theme_color.trim())) {
+        document.documentElement.style.setProperty('--brand', venueInfo.theme_color.trim());
+      }
+
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('dashboard-screen').classList.remove('hidden');
+
+      document.getElementById('venue-name').textContent = extractTrText(venueInfo.name) || venueSlug;
+      document.getElementById('live-menu-link').href = `index.html?mekan=${encodeURIComponent(venueSlug)}`;
+
+      if (venueInfo.logo_url) {
+        const logo = document.getElementById('venue-logo');
+        logo.src = venueInfo.logo_url;
+        logo.onload = () => {
+          logo.classList.remove('hidden');
+          document.getElementById('venue-icon-fallback').classList.add('hidden');
+        };
+      }
+
+      document.getElementById('setting-wifi-ssid').value = venueInfo.wifi_ssid || '';
+      document.getElementById('setting-wifi-pass').value = venueInfo.wifi_password || '';
+      document.getElementById('setting-hide-all').checked = Boolean(venueInfo.hide_all_tab);
+
+      ['setting-wifi-ssid', 'setting-wifi-pass', 'setting-hide-all'].forEach(id => {
+        document.getElementById(id).addEventListener('change', markDirty);
+      });
+
+      renderAll();
+    });
+
+    function logout() {
+      if (isDirty && !confirm('Kaydedilmemiş değişiklikler kaybolacak. Çıkılsın mı?')) return;
+      location.reload();
+    }
+
+    function switchTab(tab) {
+      const onMenu = tab === 'menu';
+      document.getElementById('section-menu').classList.toggle('hidden', !onMenu);
+      document.getElementById('section-settings').classList.toggle('hidden', onMenu);
+      document.getElementById('tab-menu').className = `py-3 border-b-2 flex items-center gap-1.5 ${onMenu ? 'brand-border brand-text' : 'border-transparent v-muted'}`;
+      document.getElementById('tab-settings').className = `py-3 border-b-2 flex items-center gap-1.5 ${!onMenu ? 'brand-border brand-text' : 'border-transparent v-muted'}`;
+    }
+
+    function renderAll() {
+      const tabsEl = document.getElementById('category-tabs');
+      const datalist = document.getElementById('cat-datalist');
+
+      if (activeCatIndex >= menuCategories.length) {
+        activeCatIndex = Math.max(0, menuCategories.length - 1);
+      }
+
+      datalist.innerHTML = menuCategories
+        .map(c => `<option value="${extractTrText(c.category).replace(/"/g, '&quot;')}">`)
+        .join('');
+
+      tabsEl.innerHTML = menuCategories.map((cat, idx) => {
+        const label = extractTrText(cat.category) || 'Kategori';
+        const active = idx === activeCatIndex;
+        const count = (cat.items || []).length;
+        return `
+          <button type="button" onclick="selectCategory(${idx})"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${active ? 'brand-bg' : 'border v-border v-muted hover:text-white'}"
+                  style="${active ? '' : 'background:var(--bg);'}">
+            ${label} (${count})
+          </button>
+        `;
+      }).join('');
+
+      renderItems();
+    }
+
+    function selectCategory(idx) {
+      activeCatIndex = idx;
+      renderAll();
+    }
+
+    function renderItems() {
+      const listEl = document.getElementById('items-list');
+      const catObj = menuCategories[activeCatIndex];
+
+      if (!catObj || !Array.isArray(catObj.items) || catObj.items.length === 0) {
+        listEl.innerHTML = `<div class="v-card border border-dashed rounded-2xl p-8 text-center text-xs v-muted">Bu kategoride ürün yok. "Yeni Ürün" ile ekleyebilirsiniz.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = catObj.items.map((item, itemIdx) => {
+        const name = extractTrText(item.name);
+        const desc = extractTrText(item.description);
+        const badge = extractTrText(item.badge);
+        const hidden = Boolean(item.hidden);
+        const priceStr = typeof item.price === 'number' ? `₺${item.price}` : (item.price || '₺0');
+        const img = item.image || '';
+
+        return `
+          <div class="v-card border rounded-2xl p-3 flex items-center gap-3 ${hidden ? 'opacity-55' : ''}">
+            ${img ? `<img src="${img}" alt="${name}" class="w-14 h-14 rounded-xl object-cover shrink-0 border v-border">` : `<div class="w-14 h-14 rounded-xl border v-border flex items-center justify-center shrink-0 v-muted"><i class="fa-solid fa-image"></i></div>`}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-extrabold truncate">${name}</span>
+                ${badge ? `<span class="px-1.5 py-0.5 rounded brand-soft-bg text-[10px] font-bold">${badge}</span>` : ''}
+                ${hidden ? `<span class="px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 text-[10px] font-bold">Gizli</span>` : ''}
+              </div>
+              ${desc ? `<p class="text-[11px] v-muted truncate mt-0.5">${desc}</p>` : ''}
+              <p class="text-xs font-black brand-text mt-1">${priceStr}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="toggleHidden(${activeCatIndex}, ${itemIdx})" title="Görünürlük değiştir"
+                      class="w-9 h-9 rounded-xl border v-border flex items-center justify-center text-xs v-muted hover:text-white">
+                <i class="fa-solid ${hidden ? 'fa-eye-slash' : 'fa-eye'}"></i>
+              </button>
+              <button type="button" onclick="openItemModal(${activeCatIndex}, ${itemIdx})"
+                      class="px-3 py-2 rounded-xl border v-border text-xs font-bold hover:border-amber-500">
+                Düzenle
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleHidden(catIdx, itemIdx) {
+      const target = menuCategories[catIdx].items[itemIdx];
+      target.hidden = !Boolean(target.hidden);
+      renderItems();
+      markDirty();
+      notify(target.hidden ? 'Ürün menüde gizlendi' : 'Ürün menüde aktif edildi');
+    }
+
+    function sortActiveCategoryByPrice() {
+      const catObj = menuCategories[activeCatIndex];
+      if (!catObj || !Array.isArray(catObj.items)) return;
+      catObj.items.sort((a, b) => parseNumericPrice(a.price) - parseNumericPrice(b.price));
+      renderItems();
+      markDirty();
+      notify('Kategori fiyata göre sıralandı');
+    }
+
+    function openItemModal(catIdx = null, itemIdx = null) {
+      document.getElementById('upload-status').textContent = 'Dosya seçin veya URL girin';
+      const delBtn = document.getElementById('delete-item-btn');
+
+      if (catIdx !== null && itemIdx !== null) {
+        const catObj = menuCategories[catIdx];
+        const item = catObj.items[itemIdx];
+        document.getElementById('modal-title').textContent = 'Ürünü Düzenle';
+        document.getElementById('edit-cat-idx').value = catIdx;
+        document.getElementById('edit-item-idx').value = itemIdx;
+        document.getElementById('item-category').value = extractTrText(catObj.category);
+        document.getElementById('item-price').value = typeof item.price === 'number' ? `₺${item.price}` : (item.price || '');
+        document.getElementById('item-name').value = extractTrText(item.name);
+        document.getElementById('item-desc').value = extractTrText(item.description);
+        document.getElementById('item-badge').value = extractTrText(item.badge);
+        document.getElementById('item-hidden').value = item.hidden ? 'true' : 'false';
+        document.getElementById('item-image-url').value = item.image || '';
+
+        const prev = document.getElementById('item-img-preview');
+        if (item.image) { prev.src = item.image; prev.classList.remove('hidden'); }
+        else { prev.classList.add('hidden'); }
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('modal-title').textContent = 'Yeni Ürün Ekle';
+        document.getElementById('item-form').reset();
+        document.getElementById('edit-cat-idx').value = '';
+        document.getElementById('edit-item-idx').value = '';
+        if (menuCategories[activeCatIndex]) {
+          document.getElementById('item-category').value = extractTrText(menuCategories[activeCatIndex].category);
+        }
+        document.getElementById('item-img-preview').classList.add('hidden');
+        delBtn.classList.add('hidden');
+      }
+
+      document.getElementById('item-modal').classList.remove('hidden');
+    }
+
+    function closeItemModal() {
+      document.getElementById('item-modal').classList.add('hidden');
+    }
+
+    document.getElementById('item-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const origCatIdx = document.getElementById('edit-cat-idx').value !== '' ? Number(document.getElementById('edit-cat-idx').value) : null;
+      const origItemIdx = document.getElementById('edit-item-idx').value !== '' ? Number(document.getElementById('edit-item-idx').value) : null;
+
+      const targetCatName = document.getElementById('item-category').value.trim();
+      const priceInput = document.getElementById('item-price').value.trim();
+      const formattedPrice = /^\d+([.,]\d+)?$/.test(priceInput) ? `₺${priceInput}` : priceInput;
+      const nameTr = document.getElementById('item-name').value.trim();
+      const descTr = document.getElementById('item-desc').value.trim();
+      const badgeTr = document.getElementById('item-badge').value.trim();
+      const hiddenVal = document.getElementById('item-hidden').value === 'true';
+      const imgUrl = document.getElementById('item-image-url').value.trim();
+
+      let existingItem = null;
+      if (origCatIdx !== null && origItemIdx !== null) {
+        existingItem = menuCategories[origCatIdx].items[origItemIdx];
+        menuCategories[origCatIdx].items.splice(origItemIdx, 1);
+      }
+
+      let destCatIdx = menuCategories.findIndex(c => extractTrText(c.category).toLocaleLowerCase('tr-TR') === targetCatName.toLocaleLowerCase('tr-TR'));
+      if (destCatIdx === -1) {
+        menuCategories.push({ category: targetCatName, items: [] });
+        destCatIdx = menuCategories.length - 1;
+      } else {
+        menuCategories[destCatIdx].category = mergeTrText(menuCategories[destCatIdx].category, targetCatName);
+      }
+
+      const updatedItem = {
+        ...(existingItem || {}),
+        name: existingItem ? mergeTrText(existingItem.name, nameTr) : nameTr,
+        price: formattedPrice,
+        description: existingItem ? mergeTrText(existingItem.description, descTr) : descTr,
+        badge: badgeTr ? (existingItem ? mergeTrText(existingItem.badge, badgeTr) : badgeTr) : '',
+        hidden: hiddenVal,
+        image: imgUrl
+      };
+
+      menuCategories[destCatIdx].items.push(updatedItem);
+      activeCatIndex = destCatIdx;
+
+      closeItemModal();
+      renderAll();
+      markDirty();
+      notify('Ürün listeye uygulandı');
+    });
+
+    function deleteItem() {
+      const cIdx = Number(document.getElementById('edit-cat-idx').value);
+      const iIdx = Number(document.getElementById('edit-item-idx').value);
+      if (!confirm('Bu ürün silinsin mi?')) return;
+      menuCategories[cIdx].items.splice(iIdx, 1);
+      closeItemModal();
+      renderAll();
+      markDirty();
+      notify('Ürün silindi');
+    }
+
+    async function uploadImage(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('upload-status');
+      statusEl.textContent = 'Yükleniyor...';
+
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      const path = `${venueSlug}/${Date.now()}.${ext}`;
+
+      const { error } = await sb.storage.from('menu-images').upload(path, file, { cacheControl: '3600', upsert: false });
+      if (error) {
+        statusEl.textContent = 'Hata: ' + error.message;
+        return;
+      }
+
+      const { data } = sb.storage.from('menu-images').getPublicUrl(path);
+      document.getElementById('item-image-url').value = data.publicUrl;
+      const prev = document.getElementById('item-img-preview');
+      prev.src = data.publicUrl;
+      prev.classList.remove('hidden');
+      statusEl.textContent = 'Yüklendi';
+    }
+
+    async function saveChanges() {
+      const btn = document.getElementById('save-btn');
+      btn.disabled = true;
+
+      const { data, error } = await sb.rpc('update_venue_panel', {
+        p_slug: venueSlug,
+        p_pin: currentPin,
+        p_wifi_ssid: document.getElementById('setting-wifi-ssid').value.trim(),
+        p_wifi_password: document.getElementById('setting-wifi-pass').value.trim(),
+        p_hide_all_tab: document.getElementById('setting-hide-all').checked,
+        p_menu_items: menuCategories
+      });
+
+      btn.disabled = false;
+
+      if (error || !data || !data.success) {
+        notify((data && data.message) || 'Kaydedilemedi');
+        return;
+      }
+
+      isDirty = false;
+      document.getElementById('unsaved-indicator').classList.add('hidden');
+      notify('Değişiklikler canlıya kaydedildi');
+    }
+  </script>
+</body>
+</html>
