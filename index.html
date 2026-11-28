@@ -137,7 +137,24 @@
       </button>
     </section>
 
-    <!-- 3. AYRI MENÜ SEKMESİ TETİKLEYİCİSİ -->
+    <!-- 3. INSTAGRAM BAĞLANTISI -->
+    <section id="venue-instagram-section" class="hidden">
+      <a id="venue-instagram-link" href="#" target="_blank" rel="noopener noreferrer"
+         class="p-3.5 rounded-2xl v-card border flex items-center justify-between gap-3 shadow-sm active:scale-[0.98] transition">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl brand-soft-bg brand-text flex items-center justify-center shrink-0">
+            <i class="fa-brands fa-instagram text-base"></i>
+          </div>
+          <div class="text-left leading-tight">
+            <p id="venue-instagram-title" class="text-xs font-bold v-text">Instagram'da Takip Et</p>
+            <p id="venue-instagram-subtitle" class="text-[11px] v-muted mt-0.5">@m.d_kumpir_waffle_taksim</p>
+          </div>
+        </div>
+        <i class="fa-solid fa-chevron-right text-xs v-muted"></i>
+      </a>
+    </section>
+
+    <!-- 4. AYRI MENÜ SEKMESİ TETİKLEYİCİSİ -->
     <section id="venue-menu-trigger-section" class="hidden">
       <button id="open-menu-tab-btn" type="button"
               class="w-full p-4 rounded-2xl v-card border brand-border flex items-center justify-between transition active:scale-[0.99] shadow-sm">
@@ -402,6 +419,7 @@
         wifi_pass_label: 'Şifre:',
         copy_btn: 'Kopyala',
         copied_btn: 'Kopyalandı!',
+        instagram_btn_title: "Instagram'da Takip Et",
         menu_btn_title: 'Menüyü Aç',
         menu_btn_subtitle: 'Görseller, güncel fiyatlar ve kategoriler',
         menu_btn_badge: 'Menü',
@@ -419,6 +437,7 @@
         wifi_pass_label: 'Pass:',
         copy_btn: 'Copy',
         copied_btn: 'Copied!',
+        instagram_btn_title: 'Follow on Instagram',
         menu_btn_title: 'Open Menu',
         menu_btn_subtitle: 'Photos, live prices & categories',
         menu_btn_badge: 'Menu',
@@ -436,6 +455,7 @@
         wifi_pass_label: '密码：',
         copy_btn: '复制',
         copied_btn: '已复制！',
+        instagram_btn_title: '关注我们的 Instagram',
         menu_btn_title: '打开菜单',
         menu_btn_subtitle: '菜品图片、实时价格与分类',
         menu_btn_badge: '菜单',
@@ -453,6 +473,7 @@
         wifi_pass_label: 'كلمة المرور:',
         copy_btn: 'نسخ',
         copied_btn: 'تم النسخ!',
+        instagram_btn_title: 'تابعنا على إنستغرام',
         menu_btn_title: 'افتح القائمة',
         menu_btn_subtitle: 'الصور والأسعار الحالية والفئات',
         menu_btn_badge: 'القائمة',
@@ -470,6 +491,7 @@
         wifi_pass_label: 'Пароль:',
         copy_btn: 'Копировать',
         copied_btn: 'Скопировано!',
+        instagram_btn_title: 'Подписаться в Instagram',
         menu_btn_title: 'Открыть меню',
         menu_btn_subtitle: 'Фото, актуальные цены и разделы',
         menu_btn_badge: 'Меню',
@@ -487,6 +509,7 @@
         wifi_pass_label: 'Clave:',
         copy_btn: 'Copiar',
         copied_btn: '¡Copiado!',
+        instagram_btn_title: 'Síguenos en Instagram',
         menu_btn_title: 'Ver Menú',
         menu_btn_subtitle: 'Fotos, precios actuales y categorías',
         menu_btn_badge: 'Menú',
@@ -504,6 +527,7 @@
         wifi_pass_label: 'Mot de passe :',
         copy_btn: 'Copier',
         copied_btn: 'Copié !',
+        instagram_btn_title: 'Suivre sur Instagram',
         menu_btn_title: 'Ouvrir le Menu',
         menu_btn_subtitle: 'Photos, prix actuels et catégories',
         menu_btn_badge: 'Menu',
@@ -521,6 +545,7 @@
         wifi_pass_label: 'Passwort:',
         copy_btn: 'Kopieren',
         copied_btn: 'Kopiert!',
+        instagram_btn_title: 'Auf Instagram folgen',
         menu_btn_title: 'Speisekarte öffnen',
         menu_btn_subtitle: 'Fotos, aktuelle Preise & Kategorien',
         menu_btn_badge: 'Menü',
@@ -542,6 +567,17 @@
       const raw = (catObj.category || '').trim().toLocaleLowerCase('tr-TR');
       const loc = getCategoryLabel(catObj).trim().toLocaleLowerCase('tr-TR');
       return TOPPINGS_CAT_NAMES.includes(raw) || TOPPINGS_CAT_NAMES.includes(loc);
+    }
+
+    function formatInstagramHandle(urlStr) {
+      try {
+        const parsed = new URL(urlStr.trim());
+        const cleanPath = parsed.pathname.replace(/^\/+|\/+$/g, '').split('/')[0];
+        if (cleanPath) {
+          return cleanPath.startsWith('@') ? cleanPath : `@${cleanPath}`;
+        }
+      } catch (_) {}
+      return 'Instagram';
     }
 
     let currentLang = 'tr';
@@ -927,6 +963,21 @@
             }, 2000);
           }
         };
+      }
+
+      const igSection = document.getElementById('venue-instagram-section');
+      const igLink = document.getElementById('venue-instagram-link');
+      if (igSection && igLink && data.instagram_url && data.instagram_url.trim().startsWith('http')) {
+        const cleanIgUrl = data.instagram_url.trim();
+        igLink.href = cleanIgUrl;
+        document.getElementById('venue-instagram-title').innerText = getTr(
+          data,
+          'instagram_btn_title',
+          data.instagram_btn_title || UI_I18N[currentLang].instagram_btn_title
+        );
+        document.getElementById('venue-instagram-subtitle').innerText =
+          data.instagram_handle || formatInstagramHandle(cleanIgUrl);
+        igSection.classList.remove('hidden');
       }
 
       setupMenuDrawer(data, resetMenuCat);
