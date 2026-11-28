@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>İşletme Yönetim Paneli</title>
+  <title>İşletme & Otel Yönetim Paneli</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
@@ -48,10 +48,10 @@
   <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
     <div class="v-card border w-full max-w-sm rounded-2xl p-6 shadow-2xl text-center space-y-5">
       <div class="w-14 h-14 rounded-2xl brand-soft-bg border brand-border flex items-center justify-center mx-auto text-xl">
-        <i class="fa-solid fa-lock"></i>
+        <i id="login-mode-icon" class="fa-solid fa-lock"></i>
       </div>
       <div>
-        <h1 class="text-lg font-extrabold">İşletme Yönetim Paneli</h1>
+        <h1 id="login-title" class="text-lg font-extrabold">İşletme Yönetim Paneli</h1>
         <p id="login-slug-badge" class="text-[11px] font-mono v-muted mt-1 px-2.5 py-0.5 rounded-full border v-border inline-block"></p>
       </div>
 
@@ -78,13 +78,13 @@
       <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-xl brand-soft-bg border brand-border flex items-center justify-center shrink-0 overflow-hidden">
-            <img id="venue-logo" src="" alt="Logo" class="hidden w-full h-full object-cover">
-            <i id="venue-icon-fallback" class="fa-solid fa-utensils"></i>
+            <img id="entity-logo" src="" alt="Logo" class="hidden w-full h-full object-cover">
+            <i id="entity-icon-fallback" class="fa-solid fa-utensils"></i>
           </div>
           <div class="min-w-0">
-            <h1 id="venue-name" class="font-extrabold text-sm truncate">Mekan Adı</h1>
-            <a id="live-menu-link" href="#" target="_blank" class="text-[11px] brand-text font-semibold hover:underline inline-flex items-center gap-1">
-              <span>Canlı Menüyü Aç</span>
+            <h1 id="entity-name" class="font-extrabold text-sm truncate">İşletme Adı</h1>
+            <a id="live-page-link" href="#" target="_blank" class="text-[11px] brand-text font-semibold hover:underline inline-flex items-center gap-1">
+              <span>Canlı Sayfayı Aç</span>
               <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
             </a>
           </div>
@@ -94,19 +94,34 @@
         </button>
       </div>
 
-      <div class="max-w-3xl mx-auto px-4 flex gap-6 border-t v-border text-xs font-bold">
-        <button onclick="switchTab('menu')" id="tab-menu" type="button" class="py-3 border-b-2 brand-border brand-text flex items-center gap-1.5">
+      <!-- KAFE SEKMELERİ -->
+      <div id="venue-nav-tabs" class="hidden max-w-3xl mx-auto px-4 flex gap-6 border-t v-border text-xs font-bold">
+        <button onclick="switchVenueTab('menu')" id="tab-menu" type="button" class="py-3 border-b-2 brand-border brand-text flex items-center gap-1.5">
           <i class="fa-solid fa-utensils"></i> Menü & Fiyatlar
         </button>
-        <button onclick="switchTab('settings')" id="tab-settings" type="button" class="py-3 border-b-2 border-transparent v-muted flex items-center gap-1.5">
+        <button onclick="switchVenueTab('settings')" id="tab-settings" type="button" class="py-3 border-b-2 border-transparent v-muted flex items-center gap-1.5">
           <i class="fa-solid fa-sliders"></i> Wi-Fi & Ayarlar
+        </button>
+      </div>
+
+      <!-- OTEL SEKMELERİ -->
+      <div id="hotel-nav-tabs" class="hidden max-w-3xl mx-auto px-4 flex gap-5 overflow-x-auto no-scrollbar border-t v-border text-xs font-bold">
+        <button onclick="switchHotelTab('general')" id="htab-general" type="button" class="py-3 border-b-2 brand-border brand-text flex items-center gap-1.5 whitespace-nowrap">
+          <i class="fa-solid fa-hotel"></i> Wi-Fi & İletişim
+        </button>
+        <button onclick="switchHotelTab('guide')" id="htab-guide" type="button" class="py-3 border-b-2 border-transparent v-muted flex items-center gap-1.5 whitespace-nowrap">
+          <i class="fa-solid fa-train-subway"></i> Döviz & Ulaşım
+        </button>
+        <button onclick="switchHotelTab('places')" id="htab-places" type="button" class="py-3 border-b-2 border-transparent v-muted flex items-center gap-1.5 whitespace-nowrap">
+          <i class="fa-solid fa-map-location-dot"></i> Yakındaki Mekanlar
         </button>
       </div>
     </header>
 
     <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
-      <!-- MENÜ SEKMESİ -->
-      <section id="section-menu" class="space-y-3.5">
+
+      <!-- KAFE MODÜLÜ -->
+      <section id="section-menu" class="hidden space-y-3.5">
         <div class="v-card border rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
           <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
           <div class="flex items-center gap-2 ml-auto">
@@ -120,11 +135,9 @@
             </button>
           </div>
         </div>
-
         <div id="items-list" class="flex flex-col gap-2.5"></div>
       </section>
 
-      <!-- AYARLAR SEKMESİ -->
       <section id="section-settings" class="hidden space-y-3.5">
         <div class="v-card border rounded-2xl p-4 space-y-3">
           <h2 class="text-xs font-extrabold uppercase tracking-wider brand-text flex items-center gap-1.5">
@@ -150,6 +163,97 @@
           <input type="checkbox" id="setting-hide-all" class="w-5 h-5 accent-amber-500 rounded cursor-pointer">
         </div>
       </section>
+
+      <!-- OTEL MODÜLÜ: GENEL -->
+      <section id="section-hotel-general" class="hidden space-y-3.5">
+        <div class="v-card border rounded-2xl p-4 space-y-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider brand-text flex items-center gap-1.5">
+            <i class="fa-solid fa-wifi"></i> Otel Misafir Wi-Fi
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold v-muted mb-1">Wi-Fi Ağ Adı</label>
+              <input type="text" id="hotel-wifi-name" class="w-full px-3 py-2.5 rounded-xl border v-border text-xs font-semibold outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold v-muted mb-1">Wi-Fi Şifresi</label>
+              <input type="text" id="hotel-wifi-pass" class="w-full px-3 py-2.5 rounded-xl border v-border text-xs font-mono outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+            </div>
+          </div>
+        </div>
+
+        <div class="v-card border rounded-2xl p-4 space-y-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider brand-text flex items-center gap-1.5">
+            <i class="fa-solid fa-headset"></i> Resepsiyon & Hızlı Bağlantılar
+          </h2>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-bold v-muted mb-1">7/24 WhatsApp Resepsiyon Numarası (905...)</label>
+              <input type="text" id="hotel-whatsapp" placeholder="905321234567" class="w-full px-3 py-2.5 rounded-xl border v-border text-xs font-mono outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold v-muted mb-1">Google Yorum Linki</label>
+              <input type="url" id="hotel-review-url" placeholder="https://g.page/r/..." class="w-full px-3 py-2.5 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold v-muted mb-1">En Yakın Eczane Harita Linki</label>
+              <input type="url" id="hotel-pharmacy-url" placeholder="https://maps.google.com/?q=..." class="w-full px-3 py-2.5 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OTEL MODÜLÜ: DÖVİZ & TOPLU TAŞIMA -->
+      <section id="section-hotel-guide" class="hidden space-y-3.5">
+        <div class="v-card border rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider brand-text flex items-center gap-1.5">
+              <i class="fa-solid fa-money-bill-transfer"></i> Döviz & ATM Noktaları
+            </h2>
+            <button onclick="openCurrencyModal()" type="button" class="px-3 py-1.5 rounded-xl brand-bg text-[11px] font-extrabold">
+              <i class="fa-solid fa-plus"></i> Ekle
+            </button>
+          </div>
+          <div id="hotel-currency-list" class="flex flex-col gap-2"></div>
+        </div>
+
+        <div class="v-card border rounded-2xl p-4 space-y-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider brand-text flex items-center gap-1.5">
+            <i class="fa-solid fa-train-subway"></i> Toplu Taşıma Rehberi
+          </h2>
+          <div>
+            <label class="block text-[11px] font-bold v-muted mb-1">Rota Başlığı</label>
+            <input type="text" id="transit-route-title" placeholder="Örn: To Sultanahmet (Old City)" class="w-full px-3 py-2 rounded-xl border v-border text-xs font-bold outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold v-muted mb-1">Rota Adımları</label>
+            <textarea id="transit-route-steps" rows="2" placeholder="Örn: Walk to Taksim Sq. -> Take F1 Funicular to Kabatas -> T1 Tram" class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold v-muted mb-1">Kart / İstasyon Notu</label>
+              <input type="text" id="transit-station-note" placeholder="Örn: Buy Istanbulkart at Metro exit" class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold v-muted mb-1">Durak / Metro Harita Linki</label>
+              <input type="url" id="transit-station-url" placeholder="https://maps.google.com/?q=..." class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OTEL MODÜLÜ: YAKINDAKİ MEKANLAR -->
+      <section id="section-hotel-places" class="hidden space-y-3.5">
+        <div class="v-card border rounded-2xl p-3 flex items-center justify-between">
+          <p class="text-xs font-bold v-muted">Misafirlere Önerilen Yeme-İçme Mekanları</p>
+          <button onclick="openPlaceModal()" type="button"
+                  class="px-3.5 py-2 rounded-xl brand-bg text-xs font-extrabold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> Mekan Ekle
+          </button>
+        </div>
+        <div id="hotel-places-list" class="flex flex-col gap-2.5"></div>
+      </section>
+
     </main>
 
     <!-- SABİT KAYDET ÇUBUĞU -->
@@ -167,7 +271,7 @@
     </div>
   </div>
 
-  <!-- ÜRÜN EKLE / DÜZENLE MODALI -->
+  <!-- KAFE ÜRÜN MODALI -->
   <div id="item-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4" style="background:rgba(0,0,0,0.75);">
     <div class="v-card border w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 max-h-[92vh] overflow-y-auto space-y-3.5 shadow-2xl">
       <div class="flex items-center justify-between border-b v-border pb-3">
@@ -176,42 +280,32 @@
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-
       <form id="item-form" class="space-y-3">
         <input type="hidden" id="edit-cat-idx">
         <input type="hidden" id="edit-item-idx">
-
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] font-bold v-muted mb-1">Kategori *</label>
-            <input type="text" id="item-category" list="cat-datalist" required placeholder="Örn: Kumpir"
-                   class="w-full px-3 py-2 rounded-xl border v-border text-xs font-bold outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+            <input type="text" id="item-category" list="cat-datalist" required class="w-full px-3 py-2 rounded-xl border v-border text-xs font-bold outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
             <datalist id="cat-datalist"></datalist>
           </div>
           <div>
-            <label class="block text-[11px] font-bold v-muted mb-1">Fiyat (Örn: ₺500 veya 500) *</label>
-            <input type="text" id="item-price" required placeholder="₺500"
-                   class="w-full px-3 py-2 rounded-xl border v-border text-xs font-extrabold brand-text outline-none focus:border-amber-500" style="background:var(--bg);">
+            <label class="block text-[11px] font-bold v-muted mb-1">Fiyat *</label>
+            <input type="text" id="item-price" required placeholder="₺500" class="w-full px-3 py-2 rounded-xl border v-border text-xs font-extrabold brand-text outline-none focus:border-amber-500" style="background:var(--bg);">
           </div>
         </div>
-
         <div>
           <label class="block text-[11px] font-bold v-muted mb-1">Ürün Adı (TR) *</label>
-          <input type="text" id="item-name" required placeholder="Örn: Çift Kaşarlı Kumpir"
-                 class="w-full px-3 py-2 rounded-xl border v-border text-xs font-bold outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+          <input type="text" id="item-name" required class="w-full px-3 py-2 rounded-xl border v-border text-xs font-bold outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
         </div>
-
         <div>
           <label class="block text-[11px] font-bold v-muted mb-1">Açıklama</label>
-          <textarea id="item-desc" rows="2" placeholder="Ürün açıklaması..."
-                    class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);"></textarea>
+          <textarea id="item-desc" rows="2" class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);"></textarea>
         </div>
-
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] font-bold v-muted mb-1">Rozet</label>
-            <input type="text" id="item-badge" placeholder="Popüler / Şef Seçimi"
-                   class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+            <input type="text" id="item-badge" class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
           </div>
           <div>
             <label class="block text-[11px] font-bold v-muted mb-1">Durum</label>
@@ -221,7 +315,6 @@
             </select>
           </div>
         </div>
-
         <div class="p-3 rounded-xl border v-border space-y-2" style="background:var(--bg);">
           <label class="block text-[11px] font-bold v-muted">Görsel (Supabase menu-images)</label>
           <div class="flex items-center gap-3">
@@ -231,18 +324,94 @@
               <span id="upload-status" class="text-[10px] v-muted block mt-0.5">Dosya seçin veya URL girin</span>
             </div>
           </div>
-          <input type="url" id="item-image-url" placeholder="https://jedmqqyvehtosllluwmr.supabase.co/storage/v1/object/public/menu-images/..."
-                 class="w-full px-2.5 py-1.5 rounded-lg border v-border text-[11px] v-muted outline-none" style="background:var(--card);">
+          <input type="url" id="item-image-url" placeholder="https://..." class="w-full px-2.5 py-1.5 rounded-lg border v-border text-[11px] v-muted outline-none" style="background:var(--card);">
         </div>
-
         <div class="flex items-center gap-2 pt-1">
-          <button type="button" id="delete-item-btn" onclick="deleteItem()"
-                  class="px-3.5 py-2.5 rounded-xl border border-red-500/40 text-red-400 text-xs font-bold hidden">
+          <button type="button" id="delete-item-btn" onclick="deleteItem()" class="px-3.5 py-2.5 rounded-xl border border-red-500/40 text-red-400 text-xs font-bold hidden">
             <i class="fa-solid fa-trash"></i>
           </button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl brand-bg font-extrabold text-xs shadow-md">
-            Listeye Uygula
+          <button type="submit" class="flex-1 py-2.5 rounded-xl brand-bg font-extrabold text-xs shadow-md">Listeye Uygula</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- OTEL DÖVİZ/ATM MODALI -->
+  <div id="currency-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4" style="background:rgba(0,0,0,0.75);">
+    <div class="v-card border w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between border-b v-border pb-3">
+        <h3 class="text-sm font-extrabold">Döviz / ATM Noktası</h3>
+        <button onclick="closeCurrencyModal()" type="button" class="w-8 h-8 rounded-lg border v-border v-muted hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="currency-form" class="space-y-3">
+        <input type="hidden" id="edit-currency-idx">
+        <div>
+          <label class="block text-[11px] font-bold v-muted mb-1">Başlık *</label>
+          <input type="text" id="currency-title" required placeholder="Örn: Çetin Döviz" class="w-full px-3 py-2 rounded-xl border v-border text-xs font-bold outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold v-muted mb-1">Açıklama *</label>
+          <input type="text" id="currency-desc" required placeholder="Örn: Taksim Square entrance • 4 min walk" class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold v-muted mb-1">Harita Linki *</label>
+          <input type="url" id="currency-url" required placeholder="https://maps.google.com/?q=..." class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" id="delete-currency-btn" onclick="deleteCurrency()" class="px-3.5 py-2.5 rounded-xl border border-red-500/40 text-red-400 text-xs font-bold hidden">
+            <i class="fa-solid fa-trash"></i>
           </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl brand-bg font-extrabold text-xs shadow-md">Listeye Uygula</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- OTEL YAKINDAKİ MEKAN MODALI -->
+  <div id="place-modal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4" style="background:rgba(0,0,0,0.75);">
+    <div class="v-card border w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between border-b v-border pb-3">
+        <h3 id="place-modal-title" class="text-sm font-extrabold">Mekan Ekle / Düzenle</h3>
+        <button onclick="closePlaceModal()" type="button" class="w-8 h-8 rounded-lg border v-border v-muted hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="place-form" class="space-y-3">
+        <input type="hidden" id="edit-place-idx">
+        <div>
+          <label class="block text-[11px] font-bold v-muted mb-1">Mekan Adı *</label>
+          <input type="text" id="place-name" required class="w-full px-3 py-2 rounded-xl border v-border text-xs font-bold outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold v-muted mb-1">Kısa Açıklama *</label>
+          <input type="text" id="place-desc" required class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold v-muted mb-1">Google Puanı</label>
+            <input type="text" id="place-rating" placeholder="4.8 ⭐" class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold v-muted mb-1">İkon</label>
+            <select id="place-icon" class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+              <option value="fa-utensils">Restoran</option>
+              <option value="fa-mug-hot">Kafe / Kahve</option>
+              <option value="fa-bowl-food">Kumpir / Sokak</option>
+              <option value="fa-cake-candles">Tatlı / Pastane</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold v-muted mb-1">Google Haritalar Linki *</label>
+          <input type="url" id="place-url" required class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500" style="background:var(--bg);color:var(--text);">
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" id="delete-place-btn" onclick="deletePlace()" class="px-3.5 py-2.5 rounded-xl border border-red-500/40 text-red-400 text-xs font-bold hidden">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl brand-bg font-extrabold text-xs shadow-md">Listeye Uygula</button>
         </div>
       </form>
     </div>
@@ -254,14 +423,22 @@
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const params = new URLSearchParams(window.location.search);
-    const venueSlug = (params.get('mekan') || 'md-kumpir-waffle-taksim').trim();
-    document.getElementById('login-slug-badge').textContent = venueSlug;
+    const hotelParam = params.get('otel');
+    const mode = hotelParam ? 'hotel' : 'venue';
+    const entitySlug = (hotelParam || params.get('mekan') || 'md-kumpir-waffle-taksim').trim();
+
+    document.getElementById('login-slug-badge').textContent = `${mode === 'hotel' ? 'OTEL' : 'MEKAN'}: ${entitySlug}`;
+    if (mode === 'hotel') {
+      document.getElementById('login-title').textContent = 'Otel Yönetim Paneli';
+      document.getElementById('login-mode-icon').className = 'fa-solid fa-hotel';
+    }
 
     let currentPin = '';
-    let venueInfo = null;
-    // Yapı: [{ category: "Kumpir", translations: {...}, items: [ { name, price, description, badge, image, hidden, translations } ] }]
+    let entityInfo = null;
     let menuCategories = [];
     let activeCatIndex = 0;
+    let hotelPlaces = [];
+    let hotelCurrency = [];
     let isDirty = false;
 
     function notify(msg) {
@@ -284,9 +461,7 @@
     }
 
     function mergeTrText(orig, newTr) {
-      if (orig && typeof orig === 'object') {
-        return { ...orig, tr: newTr };
-      }
+      if (orig && typeof orig === 'object') return { ...orig, tr: newTr };
       return newTr;
     }
 
@@ -305,10 +480,8 @@
       btn.disabled = true;
       errEl.classList.add('hidden');
 
-      const { data, error } = await sb.rpc('verify_venue_panel', {
-        p_slug: venueSlug,
-        p_pin: pin
-      });
+      const rpcName = mode === 'hotel' ? 'verify_hotel_panel' : 'verify_venue_panel';
+      const { data, error } = await sb.rpc(rpcName, { p_slug: entitySlug, p_pin: pin });
 
       btn.disabled = false;
 
@@ -319,38 +492,27 @@
       }
 
       currentPin = pin;
-      venueInfo = data.data;
-      menuCategories = Array.isArray(venueInfo.menu_items) ? JSON.parse(JSON.stringify(venueInfo.menu_items)) : [];
-      activeCatIndex = 0;
+      entityInfo = data.data;
 
-      if (venueInfo.theme_color && /^#[0-9A-Fa-f]{6}$/.test(venueInfo.theme_color.trim())) {
-        document.documentElement.style.setProperty('--brand', venueInfo.theme_color.trim());
+      if (entityInfo.theme_color && /^#[0-9A-Fa-f]{6}$/.test(entityInfo.theme_color.trim())) {
+        document.documentElement.style.setProperty('--brand', entityInfo.theme_color.trim());
       }
 
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('dashboard-screen').classList.remove('hidden');
+      document.getElementById('entity-name').textContent = extractTrText(entityInfo.name) || entitySlug;
 
-      document.getElementById('venue-name').textContent = extractTrText(venueInfo.name) || venueSlug;
-      document.getElementById('live-menu-link').href = `index.html?mekan=${encodeURIComponent(venueSlug)}`;
-
-      if (venueInfo.logo_url) {
-        const logo = document.getElementById('venue-logo');
-        logo.src = venueInfo.logo_url;
+      if (entityInfo.logo_url) {
+        const logo = document.getElementById('entity-logo');
+        logo.src = entityInfo.logo_url;
         logo.onload = () => {
           logo.classList.remove('hidden');
-          document.getElementById('venue-icon-fallback').classList.add('hidden');
+          document.getElementById('entity-icon-fallback').classList.add('hidden');
         };
       }
 
-      document.getElementById('setting-wifi-ssid').value = venueInfo.wifi_ssid || '';
-      document.getElementById('setting-wifi-pass').value = venueInfo.wifi_password || '';
-      document.getElementById('setting-hide-all').checked = Boolean(venueInfo.hide_all_tab);
-
-      ['setting-wifi-ssid', 'setting-wifi-pass', 'setting-hide-all'].forEach(id => {
-        document.getElementById(id).addEventListener('change', markDirty);
-      });
-
-      renderAll();
+      if (mode === 'hotel') initHotelDashboard();
+      else initVenueDashboard();
     });
 
     function logout() {
@@ -358,7 +520,27 @@
       location.reload();
     }
 
-    function switchTab(tab) {
+    // ================= KAFE =================
+    function initVenueDashboard() {
+      document.getElementById('live-page-link').href = `index.html?mekan=${encodeURIComponent(entitySlug)}`;
+      document.getElementById('venue-nav-tabs').classList.remove('hidden');
+      document.getElementById('section-menu').classList.remove('hidden');
+
+      menuCategories = Array.isArray(entityInfo.menu_items) ? JSON.parse(JSON.stringify(entityInfo.menu_items)) : [];
+      activeCatIndex = 0;
+
+      document.getElementById('setting-wifi-ssid').value = entityInfo.wifi_ssid || '';
+      document.getElementById('setting-wifi-pass').value = entityInfo.wifi_password || '';
+      document.getElementById('setting-hide-all').checked = Boolean(entityInfo.hide_all_tab);
+
+      ['setting-wifi-ssid', 'setting-wifi-pass', 'setting-hide-all'].forEach(id => {
+        document.getElementById(id).addEventListener('change', markDirty);
+      });
+
+      renderAllVenue();
+    }
+
+    function switchVenueTab(tab) {
       const onMenu = tab === 'menu';
       document.getElementById('section-menu').classList.toggle('hidden', !onMenu);
       document.getElementById('section-settings').classList.toggle('hidden', onMenu);
@@ -366,13 +548,10 @@
       document.getElementById('tab-settings').className = `py-3 border-b-2 flex items-center gap-1.5 ${!onMenu ? 'brand-border brand-text' : 'border-transparent v-muted'}`;
     }
 
-    function renderAll() {
+    function renderAllVenue() {
       const tabsEl = document.getElementById('category-tabs');
       const datalist = document.getElementById('cat-datalist');
-
-      if (activeCatIndex >= menuCategories.length) {
-        activeCatIndex = Math.max(0, menuCategories.length - 1);
-      }
+      if (activeCatIndex >= menuCategories.length) activeCatIndex = Math.max(0, menuCategories.length - 1);
 
       datalist.innerHTML = menuCategories
         .map(c => `<option value="${extractTrText(c.category).replace(/"/g, '&quot;')}">`)
@@ -391,23 +570,21 @@
         `;
       }).join('');
 
-      renderItems();
+      renderVenueItems();
     }
 
     function selectCategory(idx) {
       activeCatIndex = idx;
-      renderAll();
+      renderAllVenue();
     }
 
-    function renderItems() {
+    function renderVenueItems() {
       const listEl = document.getElementById('items-list');
       const catObj = menuCategories[activeCatIndex];
-
       if (!catObj || !Array.isArray(catObj.items) || catObj.items.length === 0) {
-        listEl.innerHTML = `<div class="v-card border border-dashed rounded-2xl p-8 text-center text-xs v-muted">Bu kategoride ürün yok. "Yeni Ürün" ile ekleyebilirsiniz.</div>`;
+        listEl.innerHTML = `<div class="v-card border border-dashed rounded-2xl p-8 text-center text-xs v-muted">Bu kategoride ürün yok.</div>`;
         return;
       }
-
       listEl.innerHTML = catObj.items.map((item, itemIdx) => {
         const name = extractTrText(item.name);
         const desc = extractTrText(item.description);
@@ -415,7 +592,6 @@
         const hidden = Boolean(item.hidden);
         const priceStr = typeof item.price === 'number' ? `₺${item.price}` : (item.price || '₺0');
         const img = item.image || '';
-
         return `
           <div class="v-card border rounded-2xl p-3 flex items-center gap-3 ${hidden ? 'opacity-55' : ''}">
             ${img ? `<img src="${img}" alt="${name}" class="w-14 h-14 rounded-xl object-cover shrink-0 border v-border">` : `<div class="w-14 h-14 rounded-xl border v-border flex items-center justify-center shrink-0 v-muted"><i class="fa-solid fa-image"></i></div>`}
@@ -429,14 +605,10 @@
               <p class="text-xs font-black brand-text mt-1">${priceStr}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="toggleHidden(${activeCatIndex}, ${itemIdx})" title="Görünürlük değiştir"
-                      class="w-9 h-9 rounded-xl border v-border flex items-center justify-center text-xs v-muted hover:text-white">
+              <button type="button" onclick="toggleHidden(${activeCatIndex}, ${itemIdx})" class="w-9 h-9 rounded-xl border v-border flex items-center justify-center text-xs v-muted hover:text-white">
                 <i class="fa-solid ${hidden ? 'fa-eye-slash' : 'fa-eye'}"></i>
               </button>
-              <button type="button" onclick="openItemModal(${activeCatIndex}, ${itemIdx})"
-                      class="px-3 py-2 rounded-xl border v-border text-xs font-bold hover:border-amber-500">
-                Düzenle
-              </button>
+              <button type="button" onclick="openItemModal(${activeCatIndex}, ${itemIdx})" class="px-3 py-2 rounded-xl border v-border text-xs font-bold hover:border-amber-500">Düzenle</button>
             </div>
           </div>
         `;
@@ -446,16 +618,16 @@
     function toggleHidden(catIdx, itemIdx) {
       const target = menuCategories[catIdx].items[itemIdx];
       target.hidden = !Boolean(target.hidden);
-      renderItems();
+      renderVenueItems();
       markDirty();
-      notify(target.hidden ? 'Ürün menüde gizlendi' : 'Ürün menüde aktif edildi');
+      notify(target.hidden ? 'Ürün gizlendi' : 'Ürün aktif edildi');
     }
 
     function sortActiveCategoryByPrice() {
       const catObj = menuCategories[activeCatIndex];
       if (!catObj || !Array.isArray(catObj.items)) return;
       catObj.items.sort((a, b) => parseNumericPrice(a.price) - parseNumericPrice(b.price));
-      renderItems();
+      renderVenueItems();
       markDirty();
       notify('Kategori fiyata göre sıralandı');
     }
@@ -463,7 +635,6 @@
     function openItemModal(catIdx = null, itemIdx = null) {
       document.getElementById('upload-status').textContent = 'Dosya seçin veya URL girin';
       const delBtn = document.getElementById('delete-item-btn');
-
       if (catIdx !== null && itemIdx !== null) {
         const catObj = menuCategories[catIdx];
         const item = catObj.items[itemIdx];
@@ -477,7 +648,6 @@
         document.getElementById('item-badge').value = extractTrText(item.badge);
         document.getElementById('item-hidden').value = item.hidden ? 'true' : 'false';
         document.getElementById('item-image-url').value = item.image || '';
-
         const prev = document.getElementById('item-img-preview');
         if (item.image) { prev.src = item.image; prev.classList.remove('hidden'); }
         else { prev.classList.add('hidden'); }
@@ -487,13 +657,10 @@
         document.getElementById('item-form').reset();
         document.getElementById('edit-cat-idx').value = '';
         document.getElementById('edit-item-idx').value = '';
-        if (menuCategories[activeCatIndex]) {
-          document.getElementById('item-category').value = extractTrText(menuCategories[activeCatIndex].category);
-        }
+        if (menuCategories[activeCatIndex]) document.getElementById('item-category').value = extractTrText(menuCategories[activeCatIndex].category);
         document.getElementById('item-img-preview').classList.add('hidden');
         delBtn.classList.add('hidden');
       }
-
       document.getElementById('item-modal').classList.remove('hidden');
     }
 
@@ -505,7 +672,6 @@
       e.preventDefault();
       const origCatIdx = document.getElementById('edit-cat-idx').value !== '' ? Number(document.getElementById('edit-cat-idx').value) : null;
       const origItemIdx = document.getElementById('edit-item-idx').value !== '' ? Number(document.getElementById('edit-item-idx').value) : null;
-
       const targetCatName = document.getElementById('item-category').value.trim();
       const priceInput = document.getElementById('item-price').value.trim();
       const formattedPrice = /^\d+([.,]\d+)?$/.test(priceInput) ? `₺${priceInput}` : priceInput;
@@ -529,7 +695,7 @@
         menuCategories[destCatIdx].category = mergeTrText(menuCategories[destCatIdx].category, targetCatName);
       }
 
-      const updatedItem = {
+      menuCategories[destCatIdx].items.push({
         ...(existingItem || {}),
         name: existingItem ? mergeTrText(existingItem.name, nameTr) : nameTr,
         price: formattedPrice,
@@ -537,13 +703,11 @@
         badge: badgeTr ? (existingItem ? mergeTrText(existingItem.badge, badgeTr) : badgeTr) : '',
         hidden: hiddenVal,
         image: imgUrl
-      };
+      });
 
-      menuCategories[destCatIdx].items.push(updatedItem);
       activeCatIndex = destCatIdx;
-
       closeItemModal();
-      renderAll();
+      renderAllVenue();
       markDirty();
       notify('Ürün listeye uygulandı');
     });
@@ -554,7 +718,7 @@
       if (!confirm('Bu ürün silinsin mi?')) return;
       menuCategories[cIdx].items.splice(iIdx, 1);
       closeItemModal();
-      renderAll();
+      renderAllVenue();
       markDirty();
       notify('Ürün silindi');
     }
@@ -564,16 +728,13 @@
       if (!file) return;
       const statusEl = document.getElementById('upload-status');
       statusEl.textContent = 'Yükleniyor...';
-
       const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-      const path = `${venueSlug}/${Date.now()}.${ext}`;
-
+      const path = `${entitySlug}/${Date.now()}.${ext}`;
       const { error } = await sb.storage.from('menu-images').upload(path, file, { cacheControl: '3600', upsert: false });
       if (error) {
         statusEl.textContent = 'Hata: ' + error.message;
         return;
       }
-
       const { data } = sb.storage.from('menu-images').getPublicUrl(path);
       document.getElementById('item-image-url').value = data.publicUrl;
       const prev = document.getElementById('item-img-preview');
@@ -582,23 +743,240 @@
       statusEl.textContent = 'Yüklendi';
     }
 
+    // ================= OTEL =================
+    function initHotelDashboard() {
+      document.getElementById('entity-icon-fallback').className = 'fa-solid fa-hotel';
+      document.getElementById('live-page-link').href = `index.html?otel=${encodeURIComponent(entitySlug)}`;
+      document.getElementById('hotel-nav-tabs').classList.remove('hidden');
+      document.getElementById('section-hotel-general').classList.remove('hidden');
+
+      hotelPlaces = Array.isArray(entityInfo.places) ? JSON.parse(JSON.stringify(entityInfo.places)) : [];
+      hotelCurrency = Array.isArray(entityInfo.currency_items) ? JSON.parse(JSON.stringify(entityInfo.currency_items)) : [];
+      const trInfo = (entityInfo.transit_info && typeof entityInfo.transit_info === 'object') ? entityInfo.transit_info : {};
+
+      document.getElementById('hotel-wifi-name').value = entityInfo.wifi_name || '';
+      document.getElementById('hotel-wifi-pass').value = entityInfo.wifi_pass || '';
+      document.getElementById('hotel-whatsapp').value = entityInfo.whatsapp_phone || '';
+      document.getElementById('hotel-review-url').value = entityInfo.google_review_url || '';
+      document.getElementById('hotel-pharmacy-url').value = entityInfo.pharmacy_url || '';
+
+      document.getElementById('transit-route-title').value = trInfo.route_title || '';
+      document.getElementById('transit-route-steps').value = trInfo.route_steps || '';
+      document.getElementById('transit-station-note').value = trInfo.station_note || '';
+      document.getElementById('transit-station-url').value = trInfo.station_url || '';
+
+      [
+        'hotel-wifi-name', 'hotel-wifi-pass', 'hotel-whatsapp', 'hotel-review-url', 'hotel-pharmacy-url',
+        'transit-route-title', 'transit-route-steps', 'transit-station-note', 'transit-station-url'
+      ].forEach(id => {
+        document.getElementById(id).addEventListener('change', markDirty);
+      });
+
+      renderHotelCurrency();
+      renderHotelPlaces();
+    }
+
+    function switchHotelTab(tab) {
+      document.getElementById('section-hotel-general').classList.toggle('hidden', tab !== 'general');
+      document.getElementById('section-hotel-guide').classList.toggle('hidden', tab !== 'guide');
+      document.getElementById('section-hotel-places').classList.toggle('hidden', tab !== 'places');
+
+      document.getElementById('htab-general').className = `py-3 border-b-2 flex items-center gap-1.5 whitespace-nowrap ${tab === 'general' ? 'brand-border brand-text' : 'border-transparent v-muted'}`;
+      document.getElementById('htab-guide').className = `py-3 border-b-2 flex items-center gap-1.5 whitespace-nowrap ${tab === 'guide' ? 'brand-border brand-text' : 'border-transparent v-muted'}`;
+      document.getElementById('htab-places').className = `py-3 border-b-2 flex items-center gap-1.5 whitespace-nowrap ${tab === 'places' ? 'brand-border brand-text' : 'border-transparent v-muted'}`;
+    }
+
+    function renderHotelCurrency() {
+      const el = document.getElementById('hotel-currency-list');
+      if (hotelCurrency.length === 0) {
+        el.innerHTML = `<p class="text-[11px] v-muted py-2">Henüz özel döviz/ATM noktası eklenmemiş.</p>`;
+        return;
+      }
+      el.innerHTML = hotelCurrency.map((c, idx) => `
+        <div class="p-3 rounded-xl border v-border flex items-center justify-between gap-2" style="background:var(--bg);">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold truncate">${c.title || ''}</p>
+            <p class="text-[11px] v-muted truncate">${c.desc || ''}</p>
+          </div>
+          <button type="button" onclick="openCurrencyModal(${idx})" class="px-2.5 py-1.5 rounded-lg border v-border text-xs font-bold shrink-0">Düzenle</button>
+        </div>
+      `).join('');
+    }
+
+    function openCurrencyModal(idx = null) {
+      const delBtn = document.getElementById('delete-currency-btn');
+      if (idx !== null) {
+        const c = hotelCurrency[idx];
+        document.getElementById('edit-currency-idx').value = idx;
+        document.getElementById('currency-title').value = c.title || '';
+        document.getElementById('currency-desc').value = c.desc || '';
+        document.getElementById('currency-url').value = c.url || '';
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('currency-form').reset();
+        document.getElementById('edit-currency-idx').value = '';
+        delBtn.classList.add('hidden');
+      }
+      document.getElementById('currency-modal').classList.remove('hidden');
+    }
+
+    function closeCurrencyModal() {
+      document.getElementById('currency-modal').classList.add('hidden');
+    }
+
+    document.getElementById('currency-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idxStr = document.getElementById('edit-currency-idx').value;
+      const obj = {
+        title: document.getElementById('currency-title').value.trim(),
+        desc: document.getElementById('currency-desc').value.trim(),
+        url: document.getElementById('currency-url').value.trim()
+      };
+      if (idxStr !== '') hotelCurrency[Number(idxStr)] = obj;
+      else hotelCurrency.push(obj);
+      closeCurrencyModal();
+      renderHotelCurrency();
+      markDirty();
+      notify('Döviz/ATM noktası eklendi');
+    });
+
+    function deleteCurrency() {
+      const idx = Number(document.getElementById('edit-currency-idx').value);
+      hotelCurrency.splice(idx, 1);
+      closeCurrencyModal();
+      renderHotelCurrency();
+      markDirty();
+      notify('Kayıt silindi');
+    }
+
+    function renderHotelPlaces() {
+      const listEl = document.getElementById('hotel-places-list');
+      if (hotelPlaces.length === 0) {
+        listEl.innerHTML = `<div class="v-card border border-dashed rounded-2xl p-8 text-center text-xs v-muted">Henüz mekan eklenmemiş.</div>`;
+        return;
+      }
+      listEl.innerHTML = hotelPlaces.map((p, idx) => {
+        const name = extractTrText(p.name);
+        const desc = extractTrText(p.desc);
+        return `
+          <div class="v-card border rounded-2xl p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl brand-soft-bg flex items-center justify-center shrink-0 text-xs">
+                <i class="fa-solid ${p.icon || 'fa-utensils'}"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold truncate">${name} <span class="v-muted font-normal">(${p.rating || ''})</span></p>
+                <p class="text-[11px] v-muted truncate">${desc}</p>
+              </div>
+            </div>
+            <button type="button" onclick="openPlaceModal(${idx})" class="px-3 py-2 rounded-xl border v-border text-xs font-bold hover:border-amber-500 shrink-0">Düzenle</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPlaceModal(idx = null) {
+      const delBtn = document.getElementById('delete-place-btn');
+      if (idx !== null) {
+        const p = hotelPlaces[idx];
+        document.getElementById('place-modal-title').textContent = 'Mekanı Düzenle';
+        document.getElementById('edit-place-idx').value = idx;
+        document.getElementById('place-name').value = extractTrText(p.name);
+        document.getElementById('place-desc').value = extractTrText(p.desc);
+        document.getElementById('place-rating').value = p.rating || '';
+        document.getElementById('place-icon').value = p.icon || 'fa-utensils';
+        document.getElementById('place-url').value = p.url || '';
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('place-modal-title').textContent = 'Yeni Mekan Önerisi Ekle';
+        document.getElementById('place-form').reset();
+        document.getElementById('edit-place-idx').value = '';
+        delBtn.classList.add('hidden');
+      }
+      document.getElementById('place-modal').classList.remove('hidden');
+    }
+
+    function closePlaceModal() {
+      document.getElementById('place-modal').classList.add('hidden');
+    }
+
+    document.getElementById('place-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idxStr = document.getElementById('edit-place-idx').value;
+      const placeObj = {
+        name: document.getElementById('place-name').value.trim(),
+        desc: document.getElementById('place-desc').value.trim(),
+        rating: document.getElementById('place-rating').value.trim(),
+        icon: document.getElementById('place-icon').value,
+        url: document.getElementById('place-url').value.trim()
+      };
+      if (idxStr !== '') {
+        const idx = Number(idxStr);
+        hotelPlaces[idx] = {
+          ...hotelPlaces[idx],
+          ...placeObj,
+          name: mergeTrText(hotelPlaces[idx].name, placeObj.name),
+          desc: mergeTrText(hotelPlaces[idx].desc, placeObj.desc)
+        };
+      } else {
+        hotelPlaces.push(placeObj);
+      }
+      closePlaceModal();
+      renderHotelPlaces();
+      markDirty();
+      notify('Mekan listeye eklendi');
+    });
+
+    function deletePlace() {
+      const idx = Number(document.getElementById('edit-place-idx').value);
+      if (!confirm('Bu mekan önerisi silinsin mi?')) return;
+      hotelPlaces.splice(idx, 1);
+      closePlaceModal();
+      renderHotelPlaces();
+      markDirty();
+      notify('Mekan silindi');
+    }
+
+    // ================= KAYDET =================
     async function saveChanges() {
       const btn = document.getElementById('save-btn');
       btn.disabled = true;
 
-      const { data, error } = await sb.rpc('update_venue_panel', {
-        p_slug: venueSlug,
-        p_pin: currentPin,
-        p_wifi_ssid: document.getElementById('setting-wifi-ssid').value.trim(),
-        p_wifi_password: document.getElementById('setting-wifi-pass').value.trim(),
-        p_hide_all_tab: document.getElementById('setting-hide-all').checked,
-        p_menu_items: menuCategories
-      });
+      let res;
+      if (mode === 'hotel') {
+        const transitPayload = {
+          route_title: document.getElementById('transit-route-title').value.trim(),
+          route_steps: document.getElementById('transit-route-steps').value.trim(),
+          station_note: document.getElementById('transit-station-note').value.trim(),
+          station_url: document.getElementById('transit-station-url').value.trim()
+        };
+        res = await sb.rpc('update_hotel_panel', {
+          p_slug: entitySlug,
+          p_pin: currentPin,
+          p_wifi_name: document.getElementById('hotel-wifi-name').value.trim(),
+          p_wifi_pass: document.getElementById('hotel-wifi-pass').value.trim(),
+          p_whatsapp_phone: document.getElementById('hotel-whatsapp').value.trim(),
+          p_google_review_url: document.getElementById('hotel-review-url').value.trim(),
+          p_pharmacy_url: document.getElementById('hotel-pharmacy-url').value.trim(),
+          p_places: hotelPlaces,
+          p_currency_items: hotelCurrency,
+          p_transit_info: transitPayload
+        });
+      } else {
+        res = await sb.rpc('update_venue_panel', {
+          p_slug: entitySlug,
+          p_pin: currentPin,
+          p_wifi_ssid: document.getElementById('setting-wifi-ssid').value.trim(),
+          p_wifi_password: document.getElementById('setting-wifi-pass').value.trim(),
+          p_hide_all_tab: document.getElementById('setting-hide-all').checked,
+          p_menu_items: menuCategories
+        });
+      }
 
       btn.disabled = false;
 
-      if (error || !data || !data.success) {
-        notify((data && data.message) || 'Kaydedilemedi');
+      if (res.error || !res.data || !res.data.success) {
+        notify((res.data && res.data.message) || 'Kaydedilemedi');
         return;
       }
 
