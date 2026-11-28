@@ -558,15 +558,26 @@
     };
 
     const TOPPINGS_CAT_NAMES = [
-      'malzemeler', 'toppings', '配料选择', 'الإضافات',
-      'начинки', 'ingredientes', 'garnitures', 'zutaten'
+      'malzemeler', 'kumpir malzemeleri', 'waffle malzemeleri',
+      'toppings', 'kumpir toppings', 'waffle toppings',
+      '配料选择', '烤土豆配料', '华夫饼配料',
+      'الإضافات', 'إضافات الكومبير', 'إضافات الوافل',
+      'начинки', 'начинки для кумпира', 'начинки для вафель',
+      'ingredientes', 'ingredientes de kumpir', 'ingredientes de waffle',
+      'garnitures', 'garnitures kumpir', 'garnitures gaufre',
+      'zutaten', 'kumpir-zutaten', 'waffel-zutaten'
     ];
 
     function isToppingsCategory(catObj) {
       if (!catObj) return false;
       const raw = (catObj.category || '').trim().toLocaleLowerCase('tr-TR');
       const loc = getCategoryLabel(catObj).trim().toLocaleLowerCase('tr-TR');
-      return TOPPINGS_CAT_NAMES.includes(raw) || TOPPINGS_CAT_NAMES.includes(loc);
+      return TOPPINGS_CAT_NAMES.includes(raw) ||
+        TOPPINGS_CAT_NAMES.includes(loc) ||
+        raw.includes('malzeme') ||
+        loc.includes('malzeme') ||
+        raw.includes('topping') ||
+        loc.includes('topping');
     }
 
     function formatInstagramHandle(urlStr) {
