@@ -72,22 +72,16 @@
 </head>
 <body class="min-h-screen flex justify-center brand-selection transition-colors duration-200">
 
-  <!-- Dinamik Arka Plan Görseli ve Opaklık Katmanı -->
   <div id="venue-bg-layer"></div>
   <div id="venue-bg-overlay"></div>
 
-  <!-- Yükleniyor Göstergesi -->
   <div id="loading" class="content-layer flex flex-col items-center justify-center min-h-screen gap-3 v-muted">
     <i class="fa-solid fa-circle-notch fa-spin text-2xl brand-text"></i>
     <p id="loading-text" class="text-xs">Yükleniyor...</p>
   </div>
 
-  <!-- ========================================== -->
-  <!-- 1. MEKAN / İŞLETME MODÜLÜ (?mekan=...)     -->
-  <!-- ========================================== -->
+  <!-- 1. MEKAN / İŞLETME MODÜLÜ (?mekan=...) -->
   <main id="venue-app" class="content-layer hidden w-full max-w-md p-5 pb-12 flex flex-col gap-4">
-
-    <!-- Dil Seçici (TR | EN | ZH | AR | RU | ES | FR | DE) -->
     <div id="venue-lang-switcher" class="flex items-center justify-center gap-1.5 flex-wrap"></div>
 
     <header class="text-center pt-1 flex flex-col items-center">
@@ -102,7 +96,6 @@
       </p>
     </header>
 
-    <!-- 1. GOOGLE YORUM BUTONU -->
     <section id="venue-review-section" class="hidden">
       <a id="venue-review-link" href="#" target="_blank" rel="noopener noreferrer"
          class="flex items-center justify-between p-4 rounded-2xl brand-bg font-bold shadow-lg active:scale-[0.98] transition">
@@ -119,7 +112,6 @@
       </a>
     </section>
 
-    <!-- 2. WI-FI ŞİFRESİ -->
     <section id="venue-wifi-section" class="hidden p-3.5 rounded-2xl v-card border flex items-center justify-between gap-3 shadow-sm">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl brand-soft-bg brand-text flex items-center justify-center shrink-0">
@@ -137,7 +129,6 @@
       </button>
     </section>
 
-    <!-- 3. INSTAGRAM BAĞLANTISI -->
     <section id="venue-instagram-section" class="hidden">
       <a id="venue-instagram-link" href="#" target="_blank" rel="noopener noreferrer"
          class="p-3.5 rounded-2xl v-card border flex items-center justify-between gap-3 shadow-sm active:scale-[0.98] transition">
@@ -154,7 +145,6 @@
       </a>
     </section>
 
-    <!-- 4. AYRI MENÜ SEKMESİ TETİKLEYİCİSİ -->
     <section id="venue-menu-trigger-section" class="hidden">
       <button id="open-menu-tab-btn" type="button"
               class="w-full p-4 rounded-2xl v-card border brand-border flex items-center justify-between transition active:scale-[0.99] shadow-sm">
@@ -176,16 +166,11 @@
     <footer class="text-center text-[10px] v-muted pt-3 border-t v-border">
       <p><span id="footer-venue-name">Mekan</span> • <span id="footer-venue-label">Dijital Rehber</span></p>
     </footer>
-
   </main>
 
-  <!-- ========================================== -->
-  <!-- AYRI MENÜ SEKMESİ (TAM EKRAN ÇEKMECE)      -->
-  <!-- ========================================== -->
+  <!-- AYRI MENÜ SEKMESİ (TAM EKRAN ÇEKMECE) -->
   <div id="menu-drawer" class="hidden fixed inset-0 z-50 v-drawer flex flex-col items-center overflow-y-auto">
     <div class="w-full max-w-md p-5 pb-12 flex flex-col gap-4">
-
-      <!-- Üst Bar & Geri Dön -->
       <div class="flex items-center justify-between sticky top-0 z-10 v-drawer py-2 border-b v-border">
         <button id="close-menu-tab-btn" type="button"
                 class="flex items-center gap-2 px-3 py-2 rounded-xl v-card border text-xs font-bold v-text transition">
@@ -198,21 +183,13 @@
         </div>
       </div>
 
-      <!-- Kategori Sekmeleri -->
       <div id="menu-category-tabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
-
-      <!-- Ürün Kartları -->
       <div id="venue-menu-items-list" class="flex flex-col gap-3"></div>
-
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- 2. OTEL REHBERİ MODÜLÜ (?otel=...)         -->
-  <!-- ========================================== -->
+  <!-- 2. OTEL REHBERİ MODÜLÜ (?otel=...) -->
   <main id="hotel-app" class="content-layer hidden w-full max-w-md p-5 pb-12 flex flex-col gap-4">
-
-    <!-- Dil Seçici (TR | EN | ZH | AR | RU | ES | FR | DE) -->
     <div id="hotel-lang-switcher" class="flex items-center justify-center gap-1.5 flex-wrap"></div>
 
     <header class="text-center pt-1 flex flex-col items-center">
@@ -390,10 +367,8 @@
     <footer class="text-center text-[10px] v-muted pt-3 border-t v-border">
       <p><span id="footer-hotel-name">Otel</span> • <span id="footer-hotel-label">Digital Guest Assistant</span></p>
     </footer>
-
   </main>
 
-  <!-- SUPABASE MOTORU -->
   <script>
     const SUPABASE_URL = "https://jedmqqyvehtosllluwmr.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplZG1xcXl2ZWh0b3NsbGx1d21yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA5MzM4NjcsImV4cCI6MjEwNjUwOTg2N30.OQWi4LcdQJUDQ5Z0WFmrsjDMUICBGsoo4iIgt61rbYM";
@@ -886,7 +861,8 @@
           .filter(item => item && !item.hidden)
           .forEach(item => {
             const fallbackImg = "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80";
-            const imgSrc = (item.image && String(item.image).trim().startsWith('http')) ? String(item.image).trim() : fallbackImg;
+            const rawImg = item.image ? String(item.image).trim() : '';
+            const imgSrc = rawImg.startsWith('http') ? rawImg : fallbackImg;
             const rawName = typeof item.name === 'object' ? (item.name.tr || item.name.en || '') : (item.name || '');
             const rawDesc = typeof item.description === 'object' ? (item.description.tr || item.description.en || '') : (item.description || '');
             const rawBadge = typeof item.badge === 'object' ? (item.badge.tr || item.badge.en || '') : (item.badge || '');
@@ -899,8 +875,8 @@
             cards.push(`
               <div ${isToppingsCat ? `data-topping-name="${itemName.replace(/"/g, '&quot;')}"` : ''}
                    class="${isToppingsCat ? 'topping-card cursor-pointer select-none' : ''} p-3 rounded-2xl v-card border ${isChecked ? 'brand-border' : ''} flex items-center gap-3 shadow-sm transition">
-                <img src="${imgSrc}" alt="${itemName}"
-                     onerror="this.src='${fallbackImg}'"
+                <img src="${imgSrc}" alt="${itemName}" loading="eager"
+                     onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fallbackImg}';}"
                      class="w-16 h-16 rounded-xl object-cover shrink-0 border v-border">
                 <div class="flex-1 min-w-0">
                   <div class="flex items-start justify-between gap-2">
@@ -1001,6 +977,7 @@
       document.getElementById('open-menu-tab-btn').onclick = () => {
         drawer.classList.remove('hidden');
         document.body.classList.add('overflow-hidden');
+        renderMenuItems(activeCategory);
       };
       document.getElementById('close-menu-tab-btn').onclick = () => {
         drawer.classList.add('hidden');
