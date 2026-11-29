@@ -516,7 +516,7 @@
       document.getElementById('toast-msg').textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
     function markDirty() {
@@ -633,7 +633,6 @@
       return file;
     }
 
-    // GÖRSEL SIKIŞTIRMA (HEIC dahil -> JPEG, Max 700px genişlik, %76 kalite)
     async function compressImageFile(file, maxWidth = 700, quality = 0.76) {
       const sourceBlob = await normalizeGalleryBlob(file);
       return new Promise((resolve, reject) => {
@@ -1031,7 +1030,7 @@
       document.getElementById('item-modal').classList.add('hidden');
       renderAllVenue();
       markDirty();
-      notify('Ürün listeye uygulandı');
+      notify('Ürün listeye uygulandı — alttan Kaydet\'e basın');
     });
 
     function deleteItem() {
@@ -1052,6 +1051,7 @@
       const statusEl = document.getElementById('upload-status');
       const applyBtn = document.getElementById('apply-item-btn');
       const prev = document.getElementById('item-img-preview');
+      const urlInput = document.getElementById('item-image-url');
 
       isUploadingImage = true;
       if (applyBtn) {
@@ -1068,6 +1068,7 @@
         uploadBlob = await compressImageFile(file, 700, 0.76);
       } catch (convErr) {
         isUploadingImage = false;
+        ev.target.value = '';
         if (applyBtn) {
           applyBtn.disabled = false;
           applyBtn.textContent = 'Listeye Uygula';
@@ -1082,7 +1083,8 @@
       prev.classList.remove('hidden');
 
       const kbSize = Math.max(1, Math.round(uploadBlob.size / 1024));
-      const path = `${entitySlug}/${Date.now()}.jpg`;
+      const uniqueSuffix = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const path = `${entitySlug}/${uniqueSuffix}.jpg`;
 
       const { error } = await sb.storage.from('menu-images').upload(path, uploadBlob, {
         cacheControl: '31536000',
@@ -1091,6 +1093,7 @@
       });
 
       isUploadingImage = false;
+      ev.target.value = '';
       if (applyBtn) {
         applyBtn.disabled = false;
         applyBtn.textContent = 'Listeye Uygula';
@@ -1103,12 +1106,12 @@
       }
 
       const { data } = sb.storage.from('menu-images').getPublicUrl(path);
-      const publicUrl = data.publicUrl;
-      document.getElementById('item-image-url').value = publicUrl;
-      prev.src = publicUrl;
+      const freshPublicUrl = `${data.publicUrl}?v=${Date.now()}`;
+      urlInput.value = freshPublicUrl;
+      prev.src = freshPublicUrl;
       URL.revokeObjectURL(localPreviewUrl);
       statusEl.textContent = `Yüklendi (~${kbSize} KB) — Listeye Uygula'ya basın`;
-      notify('Fotoğraf başarıyla yüklendi');
+      notify('Yeni fotoğraf yüklendi');
     }
 
     // ================= OTEL =================
