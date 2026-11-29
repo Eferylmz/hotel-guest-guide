@@ -533,7 +533,8 @@
     };
 
     const TOPPINGS_KEYWORDS = [
-      'malzeme', 'malzemeler', 'kumpir malzemeleri', 'waffle malzemeleri',
+      'malzeme', 'malzemeler', 'mazeme', 'mazemeler',
+      'kumpir malzemeleri', 'waffle malzemeleri', 'waffle mazemesi',
       'topping', 'toppings', 'ekstra', 'ekstralar', 'sos', 'soslar', 'meyve', 'meyveler',
       '配料', '加料', '酱料', '水果',
       'إضافات', 'إضافة', 'صوص', 'فواكه',
@@ -552,6 +553,7 @@
       const combined = `${raw} ${loc}`;
       if (combined.includes('waffle') && (
         combined.includes('malzeme') ||
+        combined.includes('mazeme') ||
         combined.includes('ekstra') ||
         combined.includes('sos') ||
         combined.includes('meyve') ||
