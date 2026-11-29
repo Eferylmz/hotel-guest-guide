@@ -532,27 +532,25 @@
       }
     };
 
-    const TOPPINGS_CAT_NAMES = [
-      'malzemeler', 'kumpir malzemeleri', 'waffle malzemeleri',
-      'toppings', 'kumpir toppings', 'waffle toppings',
-      '配料选择', '烤土豆配料', '华夫饼配料',
-      'الإضافات', 'إضافات الكومبير', 'إضافات الوافل',
-      'начинки', 'начинки для кумпира', 'начинки для вафель',
-      'ingredientes', 'ingredientes de kumpir', 'ingredientes de waffle',
-      'garnitures', 'garnitures kumpir', 'garnitures gaufre',
-      'zutaten', 'kumpir-zutaten', 'waffel-zutaten'
+    const TOPPINGS_KEYWORDS = [
+      'malzeme', 'malzemeler', 'kumpir malzemeleri', 'waffle malzemeleri',
+      'topping', 'toppings', 'ekstra', 'ekstralar', 'sos', 'soslar', 'meyve', 'meyveler',
+      '配料', '加料', '酱料', '水果',
+      'إضافات', 'إضافة', 'صوص', 'فواكه',
+      'начинк', 'добавк', 'соус', 'фрукт',
+      'ingrediente', 'ingredientes', 'salsa', 'fruta',
+      'garnitur', 'garnituren', 'sauce', 'obst',
+      'zutat', 'zutaten', 'soße', 'frucht'
     ];
 
     function isToppingsCategory(catObj) {
       if (!catObj) return false;
-      const raw = (catObj.category || '').trim().toLocaleLowerCase('tr-TR');
+      const raw = (typeof catObj.category === 'object' ? (catObj.category.tr || catObj.category.en || '') : (catObj.category || ''))
+        .trim()
+        .toLocaleLowerCase('tr-TR');
       const loc = getCategoryLabel(catObj).trim().toLocaleLowerCase('tr-TR');
-      return TOPPINGS_CAT_NAMES.includes(raw) ||
-        TOPPINGS_CAT_NAMES.includes(loc) ||
-        raw.includes('malzeme') ||
-        loc.includes('malzeme') ||
-        raw.includes('topping') ||
-        loc.includes('topping');
+      const combined = `${raw} ${loc}`;
+      return TOPPINGS_KEYWORDS.some(kw => combined.includes(kw));
     }
 
     function formatInstagramHandle(urlStr) {
@@ -655,7 +653,6 @@
     let currentVenueMenu = [];
     let isAllTabHidden = false;
     let activeCategory = '';
-    // Her öğe: { tr: 'Türkçe Ad', local: 'Müşteri Dilindeki Ad' }
     let selectedToppings = [];
     let customerNoteOriginal = '';
     let customerNoteTurkish = '';
