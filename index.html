@@ -591,6 +591,61 @@
       return 'Instagram';
     }
 
+    const autoTranslateInFlight = new Map();
+
+    function getCachedAutoTranslation(text, lang) {
+      const clean = (text || '').trim();
+      if (!clean || lang === 'tr') return clean;
+      try {
+        return localStorage.getItem(`auto_tr_v1:${lang}:${clean.toLocaleLowerCase('tr-TR')}`) || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function setCachedAutoTranslation(text, lang, translated) {
+      const clean = (text || '').trim();
+      if (!clean || !translated || lang === 'tr') return;
+      try {
+        localStorage.setItem(`auto_tr_v1:${lang}:${clean.toLocaleLowerCase('tr-TR')}`, translated);
+      } catch (_) {}
+    }
+
+    async function fetchAutoTranslation(text, lang) {
+      const clean = (text || '').trim();
+      if (!clean || lang === 'tr') return clean;
+      const cached = getCachedAutoTranslation(clean, lang);
+      if (cached) return cached;
+
+      const key = `${lang}:${clean.toLocaleLowerCase('tr-TR')}`;
+      if (autoTranslateInFlight.has(key)) return autoTranslateInFlight.get(key);
+
+      const promise = (async () => {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 3000);
+          const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=tr|${encodeURIComponent(lang)}`;
+          const resp = await fetch(url, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!resp.ok) return clean;
+          const json = await resp.json();
+          const trText = (json && json.responseData && json.responseData.translatedText)
+            ? String(json.responseData.translatedText).trim()
+            : '';
+          if (trText && !trText.toUpperCase().includes('MYMEMORY WARNING')) {
+            setCachedAutoTranslation(clean, lang, trText);
+            return trText;
+          }
+        } catch (_) {}
+        return clean;
+      })().finally(() => {
+        autoTranslateInFlight.delete(key);
+      });
+
+      autoTranslateInFlight.set(key, promise);
+      return promise;
+    }
+
     let currentLang = 'tr';
     let currentVenueData = null;
     let currentHotelData = null;
@@ -598,6 +653,39 @@
     let isAllTabHidden = false;
     let activeCategory = '';
     let selectedToppings = [];
+    let autoTranslateTimer = null;
+
+    function scheduleMenuAutoTranslate() {
+      if (currentLang === 'tr') return;
+      clearTimeout(autoTranslateTimer);
+      autoTranslateTimer = setTimeout(async () => {
+        const tasks = [];
+        currentVenueMenu.forEach(cat => {
+          const catBase = typeof cat.category === 'object' ? (cat.category.tr || cat.category.en || '') : (cat.category || '');
+          if (catBase && !getCachedAutoTranslation(catBase, currentLang)) {
+            tasks.push(fetchAutoTranslation(catBase, currentLang));
+          }
+          (cat.items || []).forEach(item => {
+            if (!item || item.hidden) return;
+            const nBase = typeof item.name === 'object' ? (item.name.tr || item.name.en || '') : (item.name || '');
+            const dBase = typeof item.description === 'object' ? (item.description.tr || item.description.en || '') : (item.description || '');
+            if (nBase && !getCachedAutoTranslation(nBase, currentLang)) {
+              tasks.push(fetchAutoTranslation(nBase, currentLang));
+            }
+            if (dBase && !getCachedAutoTranslation(dBase, currentLang)) {
+              tasks.push(fetchAutoTranslation(dBase, currentLang));
+            }
+          });
+        });
+
+        const uniqueTasks = tasks.slice(0, 20);
+        if (uniqueTasks.length === 0) return;
+        await Promise.all(uniqueTasks);
+        if (currentVenueData) {
+          setupMenuDrawer(currentVenueData, false);
+        }
+      }, 150);
+    }
 
     function getTr(dataObj, key, fallback) {
       const trMap = (dataObj && typeof dataObj.translations === 'object' && dataObj.translations !== null)
@@ -715,15 +803,26 @@
     }
 
     function getCategoryLabel(catObj) {
-      if (currentLang !== 'tr' && catObj && catObj.translations && catObj.translations[currentLang] && catObj.translations[currentLang].category) {
-        return catObj.translations[currentLang].category;
+      const base = typeof catObj?.category === 'object'
+        ? (catObj.category.tr || catObj.category.en || '')
+        : (catObj?.category || '');
+      if (currentLang !== 'tr') {
+        if (catObj && catObj.translations && catObj.translations[currentLang] && catObj.translations[currentLang].category) {
+          return catObj.translations[currentLang].category;
+        }
+        const cached = getCachedAutoTranslation(base, currentLang);
+        if (cached) return cached;
       }
-      return catObj.category || '';
+      return base;
     }
 
     function getItemField(item, field, fallback) {
-      if (currentLang !== 'tr' && item && item.translations && item.translations[currentLang] && item.translations[currentLang][field]) {
-        return item.translations[currentLang][field];
+      if (currentLang !== 'tr') {
+        if (item && item.translations && item.translations[currentLang] && item.translations[currentLang][field]) {
+          return item.translations[currentLang][field];
+        }
+        const cached = getCachedAutoTranslation(fallback, currentLang);
+        if (cached) return cached;
       }
       return fallback || '';
     }
@@ -896,6 +995,7 @@
 
       drawTabs();
       renderMenuItems(activeCategory);
+      scheduleMenuAutoTranslate();
 
       const drawer = document.getElementById('menu-drawer');
       document.getElementById('open-menu-tab-btn').onclick = () => {
