@@ -621,13 +621,45 @@
       return promise;
     }
 
+    async function translateToTurkish(text, sourceLang) {
+      const clean = (text || '').trim();
+      if (!clean || sourceLang === 'tr') return clean;
+      const cacheKey = `to_tr_v1:${sourceLang}:${clean.toLowerCase()}`;
+      try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) return cached;
+      } catch (_) {}
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(sourceLang)}|tr`;
+        const resp = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!resp.ok) return clean;
+        const json = await resp.json();
+        const trText = (json && json.responseData && json.responseData.translatedText)
+          ? String(json.responseData.translatedText).trim()
+          : '';
+        if (trText && !trText.toUpperCase().includes('MYMEMORY WARNING')) {
+          try { localStorage.setItem(cacheKey, trText); } catch (_) {}
+          return trText;
+        }
+      } catch (_) {}
+      return clean;
+    }
+
     let currentLang = 'tr';
     let currentVenueData = null;
     let currentHotelData = null;
     let currentVenueMenu = [];
     let isAllTabHidden = false;
     let activeCategory = '';
+    // Her öğe: { tr: 'Türkçe Ad', local: 'Müşteri Dilindeki Ad' }
     let selectedToppings = [];
+    let customerNoteOriginal = '';
+    let customerNoteTurkish = '';
+    let isTranslatingNote = false;
     let autoTranslateTimer = null;
 
     function scheduleMenuAutoTranslate() {
@@ -802,45 +834,200 @@
       return fallback || '';
     }
 
+    function resolveLocalizedToppingName(trName) {
+      for (const cat of currentVenueMenu) {
+        for (const item of (cat.items || [])) {
+          const raw = typeof item?.name === 'object' ? (item.name.tr || item.name.en || '') : (item?.name || '');
+          if (raw === trName) {
+            return getItemField(item, 'name', raw);
+          }
+        }
+      }
+      return trName;
+    }
+
     function renderToppingSummary(listEl) {
       const existing = document.getElementById('toppings-summary-box');
       if (existing) existing.remove();
 
-      if (selectedToppings.length === 0) return;
+      const currentCatObj = currentVenueMenu.find(c => getCategoryLabel(c) === activeCategory);
+      const onToppingsTab = isToppingsCategory(currentCatObj);
+
+      if (!onToppingsTab && selectedToppings.length === 0 && !customerNoteOriginal) return;
 
       const labels = {
-        tr: { title: 'Seçilen Malzemeler', clear: 'Temizle' },
-        en: { title: 'Selected Toppings', clear: 'Clear' },
-        zh: { title: '已选配料', clear: '清除' },
-        ar: { title: 'الإضافات المختارة', clear: 'مسح' },
-        ru: { title: 'Выбранные начинки', clear: 'Очистить' },
-        es: { title: 'Ingredientes Elegidos', clear: 'Limpiar' },
-        fr: { title: 'Garnitures Choisies', clear: 'Effacer' },
-        de: { title: 'Ausgewählte Zutaten', clear: 'Löschen' }
-      }[currentLang] || { title: 'Seçilen Malzemeler', clear: 'Temizle' };
+        tr: {
+          title: 'Seçilen Malzemeler',
+          clear: 'Temizle',
+          noteLabel: 'Özel İstek / Not (Kendi dilinizde yazabilirsiniz)',
+          notePlaceholder: 'Örn: Tereyağı az olsun, acı istemiyorum...'
+        },
+        en: {
+          title: 'Selected Toppings',
+          clear: 'Clear',
+          noteLabel: 'Special Request / Note (Write in your language)',
+          notePlaceholder: 'e.g. No butter, extra spicy...'
+        },
+        zh: {
+          title: '已选配料',
+          clear: '清除',
+          noteLabel: '特殊要求 / 备注（可用您的母语填写）',
+          notePlaceholder: '例如：不要黄油，多加辣...'
+        },
+        ar: {
+          title: 'الإضافات المختارة',
+          clear: 'مسح',
+          noteLabel: 'طلب خاص / ملاحظة (اكتب بلغتك)',
+          notePlaceholder: 'مثال: بدون زبدة، حار إضافي...'
+        },
+        ru: {
+          title: 'Выбранные начинки',
+          clear: 'Очистить',
+          noteLabel: 'Особое пожелание / Заметка (на вашем языке)',
+          notePlaceholder: 'Напр.: Без масла, поострее...'
+        },
+        es: {
+          title: 'Ingredientes Elegidos',
+          clear: 'Limpiar',
+          noteLabel: 'Petición Especial / Nota (Escribe en tu idioma)',
+          notePlaceholder: 'Ej.: Sin mantequilla, extra picante...'
+        },
+        fr: {
+          title: 'Garnitures Choisies',
+          clear: 'Effacer',
+          noteLabel: 'Demande Spéciale / Note (Écrivez dans votre langue)',
+          notePlaceholder: 'Ex. : Sans beurre, bien épicé...'
+        },
+        de: {
+          title: 'Ausgewählte Zutaten',
+          clear: 'Löschen',
+          noteLabel: 'Sonderwunsch / Notiz (In Ihrer Sprache schreiben)',
+          notePlaceholder: 'z. B. Ohne Butter, extra scharf...'
+        }
+      }[currentLang] || {
+        title: 'Seçilen Malzemeler',
+        clear: 'Temizle',
+        noteLabel: 'Özel İstek / Not',
+        notePlaceholder: 'Notunuzu yazın...'
+      };
 
       const box = document.createElement('div');
       box.id = 'toppings-summary-box';
-      box.className = 'p-3.5 rounded-2xl v-card border brand-border mt-2 shadow-sm';
+      box.className = 'p-3.5 rounded-2xl v-card border brand-border mt-2 shadow-sm space-y-3';
+
+      const localizedChips = selectedToppings.map(t => resolveLocalizedToppingName(t.tr));
+      const turkishChips = selectedToppings.map(t => t.tr);
+
       box.innerHTML = `
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <span class="text-xs font-black brand-text">${labels.title} (${selectedToppings.length})</span>
-          <button id="clear-toppings-btn" type="button" class="px-2.5 py-1 rounded-lg brand-soft-bg brand-text text-[11px] font-bold">
-            ${labels.clear}
-          </button>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black brand-text">${labels.title} (${selectedToppings.length})</span>
+            ${(selectedToppings.length > 0 || customerNoteOriginal) ? `
+              <button id="clear-toppings-btn" type="button" class="px-2.5 py-1 rounded-lg brand-soft-bg brand-text text-[11px] font-bold">
+                ${labels.clear}
+              </button>
+            ` : ''}
+          </div>
+          ${localizedChips.length > 0 ? `
+            <div class="flex flex-wrap gap-1.5">
+              ${localizedChips.map(name => `
+                <span class="px-2.5 py-1 rounded-lg brand-bg text-[11px] font-bold">${name}</span>
+              `).join('')}
+            </div>
+          ` : ''}
         </div>
-        <div class="flex flex-wrap gap-1.5">
-          ${selectedToppings.map(name => `
-            <span class="px-2.5 py-1 rounded-lg brand-bg text-[11px] font-bold">${name}</span>
-          `).join('')}
+
+        <div class="space-y-1.5 pt-2 border-t v-border">
+          <label for="customer-custom-note" class="block text-[11px] font-bold v-muted">${labels.noteLabel}</label>
+          <input id="customer-custom-note" type="text" value="${customerNoteOriginal.replace(/"/g, '&quot;')}"
+                 placeholder="${labels.notePlaceholder}"
+                 class="w-full px-3 py-2 rounded-xl border v-border text-xs outline-none focus:border-amber-500"
+                 style="background:var(--bg);color:var(--text);">
         </div>
+
+        ${(turkishChips.length > 0 || customerNoteOriginal) ? `
+          <div dir="ltr" lang="tr" class="p-3 rounded-xl border-2 brand-border space-y-2" style="background:var(--bg);">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-black uppercase tracking-wider brand-text flex items-center gap-1.5">
+                <i class="fa-solid fa-kitchen-set"></i> Hazırlayan Görünümü (Türkçe)
+              </span>
+              <span class="px-2 py-0.5 rounded brand-soft-bg brand-text text-[10px] font-extrabold">TR</span>
+            </div>
+            ${turkishChips.length > 0 ? `
+              <div class="flex flex-wrap gap-1.5">
+                ${turkishChips.map(trName => `
+                  <span class="px-2.5 py-1 rounded-lg border brand-border text-xs font-extrabold v-text">${trName}</span>
+                `).join('')}
+              </div>
+            ` : ''}
+            ${customerNoteOriginal ? `
+              <div class="pt-1.5 border-t v-border space-y-0.5">
+                <p class="text-[10px] font-bold v-muted uppercase">Müşteri Notu (Türkçe):</p>
+                <p id="kitchen-note-tr" class="text-xs font-extrabold v-text">
+                  ${isTranslatingNote ? 'Türkçeye çevriliyor...' : (customerNoteTurkish || customerNoteOriginal)}
+                </p>
+                ${currentLang !== 'tr' ? `
+                  <p class="text-[10px] v-muted">[${currentLang.toUpperCase()}] ${customerNoteOriginal}</p>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
       `;
 
       listEl.appendChild(box);
-      document.getElementById('clear-toppings-btn').onclick = () => {
-        selectedToppings = [];
-        renderMenuItems(activeCategory);
-      };
+
+      const clearBtn = document.getElementById('clear-toppings-btn');
+      if (clearBtn) {
+        clearBtn.onclick = () => {
+          selectedToppings = [];
+          customerNoteOriginal = '';
+          customerNoteTurkish = '';
+          renderMenuItems(activeCategory);
+        };
+      }
+
+      const noteInput = document.getElementById('customer-custom-note');
+      if (noteInput) {
+        let noteDebounce = null;
+        noteInput.oninput = (e) => {
+          customerNoteOriginal = e.target.value;
+          clearTimeout(noteDebounce);
+          if (!customerNoteOriginal.trim()) {
+            customerNoteTurkish = '';
+            isTranslatingNote = false;
+            renderToppingSummary(listEl);
+            const restoredInput = document.getElementById('customer-custom-note');
+            if (restoredInput) restoredInput.focus();
+            return;
+          }
+          isTranslatingNote = currentLang !== 'tr';
+          if (currentLang === 'tr') {
+            customerNoteTurkish = customerNoteOriginal.trim();
+            renderToppingSummary(listEl);
+            const restoredInput = document.getElementById('customer-custom-note');
+            if (restoredInput) {
+              restoredInput.focus();
+              restoredInput.setSelectionRange(restoredInput.value.length, restoredInput.value.length);
+            }
+            return;
+          }
+          noteDebounce = setTimeout(async () => {
+            const snapshot = customerNoteOriginal.trim();
+            const translated = await translateToTurkish(snapshot, currentLang);
+            if (customerNoteOriginal.trim() === snapshot) {
+              customerNoteTurkish = translated;
+              isTranslatingNote = false;
+              renderToppingSummary(listEl);
+              const restoredInput = document.getElementById('customer-custom-note');
+              if (restoredInput) {
+                restoredInput.focus();
+                restoredInput.setSelectionRange(restoredInput.value.length, restoredInput.value.length);
+              }
+            }
+          }, 450);
+        };
+      }
     }
 
     function renderMenuItems(selectedCategory) {
@@ -869,11 +1056,11 @@
             const itemName = getItemField(item, 'name', rawName);
             const itemDesc = getItemField(item, 'description', rawDesc);
             const itemBadge = getItemField(item, 'badge', rawBadge);
-            const isChecked = selectedToppings.includes(itemName);
+            const isChecked = selectedToppings.some(t => t.tr === rawName);
             const displayPrice = typeof item.price === 'number' ? `₺${item.price}` : (item.price || '');
 
             cards.push(`
-              <div ${isToppingsCat ? `data-topping-name="${itemName.replace(/"/g, '&quot;')}"` : ''}
+              <div ${isToppingsCat ? `data-topping-tr="${rawName.replace(/"/g, '&quot;')}" data-topping-local="${itemName.replace(/"/g, '&quot;')}"` : ''}
                    class="${isToppingsCat ? 'topping-card cursor-pointer select-none' : ''} p-3 rounded-2xl v-card border ${isChecked ? 'brand-border' : ''} flex items-center gap-3 shadow-sm transition">
                 <img src="${imgSrc}" alt="${itemName}" loading="eager"
                      onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fallbackImg}';}"
@@ -906,12 +1093,13 @@
         : `<p class="text-center text-xs v-muted py-8">${emptyMsg}</p>`;
 
       listEl.querySelectorAll('.topping-card').forEach(card => {
-        const tName = card.getAttribute('data-topping-name');
+        const tTr = card.getAttribute('data-topping-tr');
+        const tLocal = card.getAttribute('data-topping-local');
         card.onclick = () => {
-          if (selectedToppings.includes(tName)) {
-            selectedToppings = selectedToppings.filter(x => x !== tName);
+          if (selectedToppings.some(x => x.tr === tTr)) {
+            selectedToppings = selectedToppings.filter(x => x.tr !== tTr);
           } else {
-            selectedToppings.push(tName);
+            selectedToppings.push({ tr: tTr, local: tLocal });
           }
           renderMenuItems(selectedCategory);
         };
