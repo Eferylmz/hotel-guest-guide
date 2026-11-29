@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
   <style>
     :root {
       --bg: #0c0a09;
@@ -371,22 +372,32 @@
             </select>
           </div>
         </div>
-        <div class="p-3 rounded-xl border v-border space-y-2" style="background:var(--bg);">
-          <label class="block text-[11px] font-bold v-muted">Görsel (Otomatik 600px optimize edilir)</label>
+        <div class="p-3 rounded-xl border v-border space-y-2.5" style="background:var(--bg);">
+          <div class="flex items-center justify-between">
+            <label class="block text-[11px] font-bold v-muted">Ürün Fotoğrafı (Galeri / Kamera)</label>
+            <span class="text-[10px] v-muted">iPhone HEIC destekli</span>
+          </div>
           <div class="flex items-center gap-3">
-            <img id="item-img-preview" src="" class="w-12 h-12 rounded-lg object-cover border v-border hidden">
-            <div class="flex-1 min-w-0">
-              <input type="file" id="item-img-file" accept="image/*" onchange="uploadImage(event)" class="block w-full text-[11px] v-muted">
-              <span id="upload-status" class="text-[10px] v-muted block mt-0.5">Dosya seçin veya URL girin</span>
+            <img id="item-img-preview" src="" alt="Önizleme"
+                 onerror="this.classList.add('hidden')"
+                 class="w-14 h-14 rounded-xl object-cover border v-border hidden shrink-0">
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <label for="item-img-file"
+                     class="w-full py-2 px-3 rounded-xl border brand-border brand-soft-bg text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] transition">
+                <i class="fa-solid fa-camera"></i>
+                <span>Galeriden Seç / Fotoğraf Çek</span>
+              </label>
+              <input type="file" id="item-img-file" accept="image/*,.heic,.heif" onchange="uploadImage(event)" class="hidden">
+              <span id="upload-status" class="text-[10px] v-muted block">Fotoğraf seçin veya aşağıya link yapıştırın</span>
             </div>
           </div>
-          <input type="url" id="item-image-url" placeholder="https://..." class="w-full px-2.5 py-1.5 rounded-lg border v-border text-[11px] v-muted outline-none" style="background:var(--card);">
+          <input type="url" id="item-image-url" placeholder="https://..." oninput="syncPreviewFromUrl(this.value)" class="w-full px-2.5 py-1.5 rounded-lg border v-border text-[11px] v-muted outline-none" style="background:var(--card);">
         </div>
         <div class="flex items-center gap-2 pt-1">
           <button type="button" id="delete-item-btn" onclick="deleteItem()" class="px-3.5 py-2.5 rounded-xl border border-red-500/40 text-red-400 text-xs font-bold hidden">
             <i class="fa-solid fa-trash"></i>
           </button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl brand-bg font-extrabold text-xs shadow-md">Listeye Uygula</button>
+          <button type="submit" id="apply-item-btn" class="flex-1 py-2.5 rounded-xl brand-bg font-extrabold text-xs shadow-md">Listeye Uygula</button>
         </div>
       </form>
     </div>
@@ -498,6 +509,7 @@
     let hotelPlaces = [];
     let hotelCurrency = [];
     let isDirty = false;
+    let isUploadingImage = false;
 
     function notify(msg) {
       const el = document.getElementById('toast');
@@ -591,15 +603,46 @@
       notify('Tema rengi güncellendi');
     }
 
-    // GÖRSEL SIKIŞTIRMA (Max 600px genişlik, JPEG %72 -> ~60-75 KB)
-    function compressImageFile(file, maxWidth = 600, quality = 0.72) {
+    function syncPreviewFromUrl(urlVal) {
+      const prev = document.getElementById('item-img-preview');
+      const clean = (urlVal || '').trim();
+      if (clean && clean.startsWith('http')) {
+        prev.src = clean;
+        prev.classList.remove('hidden');
+      } else {
+        prev.classList.add('hidden');
+      }
+    }
+
+    function isHeicFile(file) {
+      if (!file) return false;
+      const type = (file.type || '').toLowerCase();
+      const name = (file.name || '').toLowerCase();
+      return type.includes('heic') || type.includes('heif') || name.endsWith('.heic') || name.endsWith('.heif');
+    }
+
+    async function normalizeGalleryBlob(file) {
+      if (isHeicFile(file) && typeof window.heic2any === 'function') {
+        const converted = await window.heic2any({
+          blob: file,
+          toType: 'image/jpeg',
+          quality: 0.85
+        });
+        return Array.isArray(converted) ? converted[0] : converted;
+      }
+      return file;
+    }
+
+    // GÖRSEL SIKIŞTIRMA (HEIC dahil -> JPEG, Max 700px genişlik, %76 kalite)
+    async function compressImageFile(file, maxWidth = 700, quality = 0.76) {
+      const sourceBlob = await normalizeGalleryBlob(file);
       return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          const img = new Image();
-          img.onload = () => {
-            let targetW = img.width;
-            let targetH = img.height;
+        const objectUrl = URL.createObjectURL(sourceBlob);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let targetW = img.width || maxWidth;
+            let targetH = img.height || maxWidth;
             if (targetW > maxWidth) {
               targetH = Math.round((targetH * maxWidth) / targetW);
               targetW = maxWidth;
@@ -611,18 +654,23 @@
             ctx.drawImage(img, 0, 0, targetW, targetH);
             canvas.toBlob(
               (blob) => {
+                URL.revokeObjectURL(objectUrl);
                 if (!blob) return reject(new Error('Görsel sıkıştırılamadı'));
                 resolve(blob);
               },
               'image/jpeg',
               quality
             );
-          };
-          img.onerror = () => reject(new Error('Görsel okunamadı'));
-          img.src = event.target.result;
+          } catch (err) {
+            URL.revokeObjectURL(objectUrl);
+            reject(err);
+          }
         };
-        reader.onerror = () => reject(new Error('Dosya okunamadı'));
-        reader.readAsDataURL(file);
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('Görsel formatı tarayıcıda açılamadı'));
+        };
+        img.src = objectUrl;
       });
     }
 
@@ -829,10 +877,13 @@
         const badge = extractTrText(item.badge);
         const hidden = Boolean(item.hidden);
         const priceStr = typeof item.price === 'number' ? `₺${item.price}` : (item.price || '₺0');
-        const img = item.image || '';
+        const img = (item.image && String(item.image).trim().startsWith('http')) ? String(item.image).trim() : '';
         return `
           <div class="v-card border rounded-2xl p-3 flex items-center gap-3 ${hidden ? 'opacity-55' : ''}">
-            ${img ? `<img src="${img}" alt="${name}" class="w-14 h-14 rounded-xl object-cover shrink-0 border v-border">` : `<div class="w-14 h-14 rounded-xl border v-border flex items-center justify-center shrink-0 v-muted"><i class="fa-solid fa-image"></i></div>`}
+            ${img
+              ? `<img src="${img}" alt="${name}" onerror="this.outerHTML='<div class=\\'w-14 h-14 rounded-xl border v-border flex items-center justify-center shrink-0 v-muted\\'><i class=\\'fa-solid fa-image\\'></i></div>'" class="w-14 h-14 rounded-xl object-cover shrink-0 border v-border">`
+              : `<div class="w-14 h-14 rounded-xl border v-border flex items-center justify-center shrink-0 v-muted"><i class="fa-solid fa-image"></i></div>`
+            }
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-xs font-extrabold truncate">${name}</span>
@@ -871,7 +922,8 @@
     }
 
     function openItemModal(catIdx = null, itemIdx = null) {
-      document.getElementById('upload-status').textContent = 'Dosya seçin veya URL girin';
+      document.getElementById('upload-status').textContent = 'Fotoğraf seçin veya aşağıya link yapıştırın';
+      document.getElementById('item-img-file').value = '';
       const delBtn = document.getElementById('delete-item-btn');
       if (catIdx !== null && itemIdx !== null) {
         const catObj = menuCategories[catIdx];
@@ -887,8 +939,12 @@
         document.getElementById('item-hidden').value = item.hidden ? 'true' : 'false';
         document.getElementById('item-image-url').value = item.image || '';
         const prev = document.getElementById('item-img-preview');
-        if (item.image) { prev.src = item.image; prev.classList.remove('hidden'); }
-        else { prev.classList.add('hidden'); }
+        if (item.image && String(item.image).trim().startsWith('http')) {
+          prev.src = String(item.image).trim();
+          prev.classList.remove('hidden');
+        } else {
+          prev.classList.add('hidden');
+        }
         delBtn.classList.remove('hidden');
       } else {
         document.getElementById('modal-title').textContent = 'Yeni Ürün Ekle';
@@ -903,11 +959,19 @@
     }
 
     function closeItemModal() {
+      if (isUploadingImage) {
+        notify('Fotoğraf yüklemesi bitene kadar bekleyin');
+        return;
+      }
       document.getElementById('item-modal').classList.add('hidden');
     }
 
     document.getElementById('item-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (isUploadingImage) {
+        notify('Fotoğraf yükleniyor, birkaç saniye bekleyin...');
+        return;
+      }
       const origCatIdx = document.getElementById('edit-cat-idx').value !== '' ? Number(document.getElementById('edit-cat-idx').value) : null;
       const origItemIdx = document.getElementById('edit-item-idx').value !== '' ? Number(document.getElementById('edit-item-idx').value) : null;
       const targetCatName = document.getElementById('item-category').value.trim();
@@ -964,7 +1028,7 @@
       menuCategories[destCatIdx].items.push(nextItem);
 
       activeCatIndex = destCatIdx;
-      closeItemModal();
+      document.getElementById('item-modal').classList.add('hidden');
       renderAllVenue();
       markDirty();
       notify('Ürün listeye uygulandı');
@@ -975,7 +1039,7 @@
       const iIdx = Number(document.getElementById('edit-item-idx').value);
       if (!confirm('Bu ürün silinsin mi?')) return;
       menuCategories[cIdx].items.splice(iIdx, 1);
-      closeItemModal();
+      document.getElementById('item-modal').classList.add('hidden');
       renderAllVenue();
       markDirty();
       notify('Ürün silindi');
@@ -984,41 +1048,67 @@
     async function uploadImage(ev) {
       const file = ev.target.files[0];
       if (!file) return;
+
       const statusEl = document.getElementById('upload-status');
-      statusEl.textContent = 'Görsel optimize ediliyor ve yükleniyor...';
+      const applyBtn = document.getElementById('apply-item-btn');
+      const prev = document.getElementById('item-img-preview');
 
-      let uploadBlob = file;
-      let ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-      let contentType = file.type || 'image/jpeg';
-
-      try {
-        uploadBlob = await compressImageFile(file, 600, 0.72);
-        ext = 'jpg';
-        contentType = 'image/jpeg';
-      } catch (_) {
-        uploadBlob = file;
+      isUploadingImage = true;
+      if (applyBtn) {
+        applyBtn.disabled = true;
+        applyBtn.textContent = 'Fotoğraf Yükleniyor...';
       }
 
+      statusEl.textContent = isHeicFile(file)
+        ? 'iPhone fotoğrafı JPEG formatına çevriliyor...'
+        : 'Görsel sıkıştırılıyor ve yükleniyor...';
+
+      let uploadBlob;
+      try {
+        uploadBlob = await compressImageFile(file, 700, 0.76);
+      } catch (convErr) {
+        isUploadingImage = false;
+        if (applyBtn) {
+          applyBtn.disabled = false;
+          applyBtn.textContent = 'Listeye Uygula';
+        }
+        statusEl.textContent = 'Hata: Fotoğraf dönüştürülemedi (' + (convErr.message || 'desteklenmeyen format') + ')';
+        notify('Fotoğraf dönüştürülemedi, tekrar deneyin');
+        return;
+      }
+
+      const localPreviewUrl = URL.createObjectURL(uploadBlob);
+      prev.src = localPreviewUrl;
+      prev.classList.remove('hidden');
+
       const kbSize = Math.max(1, Math.round(uploadBlob.size / 1024));
-      const path = `${entitySlug}/${Date.now()}.${ext}`;
+      const path = `${entitySlug}/${Date.now()}.jpg`;
 
       const { error } = await sb.storage.from('menu-images').upload(path, uploadBlob, {
         cacheControl: '31536000',
-        contentType,
+        contentType: 'image/jpeg',
         upsert: false
       });
 
+      isUploadingImage = false;
+      if (applyBtn) {
+        applyBtn.disabled = false;
+        applyBtn.textContent = 'Listeye Uygula';
+      }
+
       if (error) {
-        statusEl.textContent = 'Hata: ' + error.message;
+        statusEl.textContent = 'Yükleme hatası: ' + error.message;
+        notify('Yükleme başarısız: ' + error.message);
         return;
       }
 
       const { data } = sb.storage.from('menu-images').getPublicUrl(path);
-      document.getElementById('item-image-url').value = data.publicUrl;
-      const prev = document.getElementById('item-img-preview');
-      prev.src = data.publicUrl;
-      prev.classList.remove('hidden');
-      statusEl.textContent = `Optimize edildi ve yüklendi (~${kbSize} KB)`;
+      const publicUrl = data.publicUrl;
+      document.getElementById('item-image-url').value = publicUrl;
+      prev.src = publicUrl;
+      URL.revokeObjectURL(localPreviewUrl);
+      statusEl.textContent = `Yüklendi (~${kbSize} KB) — Listeye Uygula'ya basın`;
+      notify('Fotoğraf başarıyla yüklendi');
     }
 
     // ================= OTEL =================
