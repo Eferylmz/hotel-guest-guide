@@ -478,6 +478,8 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImplZG1xcXl2ZWh0b3NsbGx1d21yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA5MzM4NjcsImV4cCI6MjEwNjUwOTg2N30.OQWi4LcdQJUDQ5Z0WFmrsjDMUICBGsoo4iIgt61rbYM";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const TARGET_LANGS = ['en', 'zh', 'ar', 'ru', 'es', 'fr', 'de'];
+
     const params = new URLSearchParams(window.location.search);
     const hotelParam = params.get('otel');
     const mode = hotelParam ? 'hotel' : 'venue';
@@ -519,6 +521,54 @@
     function mergeTrText(orig, newTr) {
       if (orig && typeof orig === 'object') return { ...orig, tr: newTr };
       return newTr;
+    }
+
+    async function translateCached(text, targetLang) {
+      const clean = (text || '').trim();
+      if (!clean) return '';
+      const cacheKey = `auto_tr_v1:${targetLang}:${clean.toLocaleLowerCase('tr-TR')}`;
+      try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) return cached;
+      } catch (_) {}
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=tr|${encodeURIComponent(targetLang)}`;
+        const resp = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!resp.ok) return clean;
+        const json = await resp.json();
+        const translated = (json && json.responseData && json.responseData.translatedText)
+          ? String(json.responseData.translatedText).trim()
+          : '';
+        if (translated && !translated.toUpperCase().includes('MYMEMORY WARNING')) {
+          try { localStorage.setItem(cacheKey, translated); } catch (_) {}
+          return translated;
+        }
+      } catch (_) {}
+      return clean;
+    }
+
+    async function populateAutoTranslations(itemObj, fields) {
+      if (!itemObj || typeof itemObj !== 'object') return;
+      const baseTranslations = (itemObj.translations && typeof itemObj.translations === 'object')
+        ? { ...itemObj.translations }
+        : {};
+
+      for (const field of fields) {
+        const trVal = (itemObj[field] || '').trim();
+        if (!trVal) continue;
+        for (const lang of TARGET_LANGS) {
+          const prevLangObj = (baseTranslations[lang] && typeof baseTranslations[lang] === 'object')
+            ? { ...baseTranslations[lang] }
+            : {};
+          prevLangObj[field] = await translateCached(trVal, lang);
+          baseTranslations[lang] = prevLangObj;
+        }
+      }
+      itemObj.translations = baseTranslations;
     }
 
     function parseNumericPrice(priceVal) {
@@ -669,7 +719,7 @@
       document.getElementById('category-modal').classList.add('hidden');
     }
 
-    document.getElementById('category-form').addEventListener('submit', (e) => {
+    document.getElementById('category-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const catName = document.getElementById('new-category-name').value.trim();
       if (!catName) return;
@@ -686,7 +736,9 @@
         return;
       }
 
-      menuCategories.push({ category: catName, items: [] });
+      const newCat = { category: catName, items: [] };
+      await populateAutoTranslations(newCat, ['category']);
+      menuCategories.push(newCat);
       activeCatIndex = menuCategories.length - 1;
       closeCategoryModal();
       renderAllVenue();
@@ -854,7 +906,7 @@
       document.getElementById('item-modal').classList.add('hidden');
     }
 
-    document.getElementById('item-form').addEventListener('submit', (e) => {
+    document.getElementById('item-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const origCatIdx = document.getElementById('edit-cat-idx').value !== '' ? Number(document.getElementById('edit-cat-idx').value) : null;
       const origItemIdx = document.getElementById('edit-item-idx').value !== '' ? Number(document.getElementById('edit-item-idx').value) : null;
@@ -877,19 +929,39 @@
       if (destCatIdx === -1) {
         menuCategories.push({ category: targetCatName, items: [] });
         destCatIdx = menuCategories.length - 1;
+        await populateAutoTranslations(menuCategories[destCatIdx], ['category']);
       } else {
+        const oldCatTr = extractTrText(menuCategories[destCatIdx].category);
         menuCategories[destCatIdx].category = mergeTrText(menuCategories[destCatIdx].category, targetCatName);
+        if (oldCatTr !== targetCatName) {
+          await populateAutoTranslations(menuCategories[destCatIdx], ['category']);
+        }
       }
 
-      menuCategories[destCatIdx].items.push({
+      const nextItem = {
         ...(existingItem || {}),
-        name: existingItem ? mergeTrText(existingItem.name, nameTr) : nameTr,
+        name: nameTr,
         price: formattedPrice,
-        description: existingItem ? mergeTrText(existingItem.description, descTr) : descTr,
-        badge: badgeTr ? (existingItem ? mergeTrText(existingItem.badge, badgeTr) : badgeTr) : '',
+        description: descTr,
+        badge: badgeTr || '',
         hidden: hiddenVal,
         image: imgUrl
-      });
+      };
+
+      const changedFields = [];
+      const prevName = existingItem ? extractTrText(existingItem.name) : '';
+      const prevDesc = existingItem ? extractTrText(existingItem.description) : '';
+      const prevBadge = existingItem ? extractTrText(existingItem.badge) : '';
+      if (!existingItem || prevName !== nameTr) changedFields.push('name');
+      if (!existingItem || prevDesc !== descTr) changedFields.push('description');
+      if (badgeTr && (!existingItem || prevBadge !== badgeTr)) changedFields.push('badge');
+
+      if (changedFields.length > 0) {
+        notify('Çeviriler hazırlanıyor...');
+        await populateAutoTranslations(nextItem, changedFields);
+      }
+
+      menuCategories[destCatIdx].items.push(nextItem);
 
       activeCatIndex = destCatIdx;
       closeItemModal();
