@@ -550,6 +550,16 @@
         .toLocaleLowerCase('tr-TR');
       const loc = getCategoryLabel(catObj).trim().toLocaleLowerCase('tr-TR');
       const combined = `${raw} ${loc}`;
+      if (combined.includes('waffle') && (
+        combined.includes('malzeme') ||
+        combined.includes('ekstra') ||
+        combined.includes('sos') ||
+        combined.includes('meyve') ||
+        combined.includes('topping') ||
+        combined.includes('iç')
+      )) {
+        return true;
+      }
       return TOPPINGS_KEYWORDS.some(kw => combined.includes(kw));
     }
 
